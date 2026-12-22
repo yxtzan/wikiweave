@@ -17,16 +17,24 @@ async function api(op,extra={}){
 async function act(op){
  if(busy)return
  const d=db?.docs.find(x=>x.id===pick)
+ if(op==='undo'&&!confirm('撤销最近一次自动发布，恢复发布前的全部知识页？'))return
  if(op==='approve'&&!confirm('确认把 '+pick+' 的新增事实写入正式知识库？关系建议不会自动生效。'))return
  busy=true
- $('msg').textContent=({preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在依据正式知识页生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
+ $('msg').textContent=({auto:'正在保存、生成修改计划并复核，完成后自动发布…',organize:'正在整理与复核，核验通过将自动发布…',undo:'正在恢复上一版本…',preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在依据正式知识页生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
  document.querySelectorAll('button').forEach(b=>b.disabled=true)
  try{
  if(op==='ask'){question=$('q').value;answer=(await api(op,{value:question})).answer}
  else{
- if(op==='save'){pick=(await api(op,{value:$('source').value})).id;tab=0}
+ if(op==='save'||op==='auto'){pick=(await api('save',{value:$('source').value})).id;tab=0}
+ if(op==='auto'||op==='organize'){
+  tab=0
+  try{const r=await api('organize',{id:pick});if(!r.questions){tab=1;answer=''}}
+  catch(e){db=await api('list');show(0);throw e}
+ }
+ if(op==='undo'){pick=db.last.id;await api('undo',{id:pick,token:db.last.version});answer='';page=0;tab=0}
  if(op==='preview'||op==='approve')await api(op,{id:pick,token:d?.token})
  db=await api('list')
+ if((op==='auto'||op==='organize')&&tab===1)page=Object.keys(db.pages).indexOf(db.last.changes[0].title)
  if(op==='approve'){page=Object.keys(db.pages).indexOf(d.p.changes[0].title);tab=1;answer=''}
  }
  show(tab);$('msg').textContent=op==='approve'?'已入库，下面是更新后的页面。':''
@@ -36,7 +44,9 @@ async function act(op){
 function review(d){
  if(!d)return card('暂无待审核资料。')
  const p=d.p
- let s=card('<div class="row"><h2>'+esc(d.id)+' · 原始资料</h2><span class="tag">'+(d.stale?'需重新分析':p?'待人工确认':'本地草稿')+'</span></div><p class="pre">'+esc(d.source)+'</p><small>分析会向 Codex 发送原文和全部正式知识页，使用账户额度。</small><br>'+button(p?'重新分析':'模型分析',"act('preview')",p?'':'go'))
+ let s=card('<div class="row"><h2>'+esc(d.id)+' · 原始资料</h2><span class="tag">'+(d.stale?'需重新分析':p?'待人工确认':'本地草稿')+'</span></div><p class="pre">'+esc(d.source)+'</p><small>分析会向 Codex 发送原文和全部正式知识页，使用账户额度。</small><br>'+(d.questions?'':button(p?'重新分析':'模型分析',"act('preview')",p?'':'go')))
+ s+=card('<b>自主整理</b><p>用 Codex 分析并复核。通过后自动发布，有疑问则暂停。</p>'+button('整理并自动发布',"act('organize')",'go'))
+ if(d.questions)return card('<h2>需要补充信息 · 未发布</h2>'+d.questions.map(q=>'<p>'+esc(q)+'</p>').join('')+button('补充原文后重新导入',"show(4);$('source').value=db.docs.find(x=>x.id===pick).source"))+s
  if(!p||d.stale)return s
  s+=card('<small>01　检索与判断</small><h2>'+d.hits.length+' 个候选页 · '+new Set(p.changes.map(c=>c.title)).size+' 页建议修改</h2>'+esc(d.hits.join(' / '))+'<p>'+esc(p.analysis)+'</p><details><summary>实体、动作与条件</summary>'+esc([...p.entities,p.action,p.condition].join(' · '))+'</details>')
  s+=card('<small>02　核对修改</small>'+p.changes.map(c=>'<h2>'+esc(c.title)+'</h2><div class="muted">保留原文</div>'+db.pages[c.title].facts.map(f=>esc(f.text)).join('<br>')+'<div class="new"><b>＋ 追加</b>　'+esc(c.text)+'</div><blockquote>依据　'+esc(c.quote)+'</blockquote>').join('<hr>')+'<details><summary>关系建议 · 仅供参考</summary>'+p.edges.map(e=>esc([e.from,e.relation,e.to].join(' → '))+'<blockquote>'+esc(e.quote)+'</blockquote>').join('')+'</details>'+(p.changes.length?button('确认入库',"act('approve')",'go'):'没有可追加的事实'))
@@ -49,6 +59,7 @@ function show(i){
  const grid=(a,b)=>'<div class="grid"><aside>'+a+'</aside><div>'+b+'</div></div>'
  const link=k=>button(k,'page='+keys.indexOf(k)+';show(1)')
  let s='<small>本地教学库　 /　'+keys.length+' 个页面　 /　'+db.docs.length+' 份待处理</small><h1>'+tabs[i]+'</h1>'
+ if(db.last&&(i===0||i===1))s+=card('<div class="row"><b>最近自动发布 · '+esc(db.last.id)+'</b>'+button('撤销这次发布',"act('undo')")+'</div>'+esc(db.last.reason)+'<br>'+db.last.changes.map(c=>esc(c.kind)+' '+link(c.title)).join(' '))
  if(i===0){
  if(!db.docs.some(x=>x.id===pick))pick=db.docs[0]?.id
  s+=grid(db.docs.map((d,j)=>button(d.id+' · '+d.source.slice(0,36),'pick=db.docs['+j+'].id;show(0)',pick===d.id?'on':'')).join(''),review(db.docs.find(x=>x.id===pick)))}
@@ -60,7 +71,7 @@ function show(i){
  keys.forEach((k,j)=>{const [x,y]=xy(j);svg+='<g onclick="page='+j+';show(2)"><rect x="'+(x-78)+'" y="'+(y-24)+'" width="156" height="48" rx="16" fill="'+(j===page?'#195846':'#e8f0e6')+'"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20" fill="'+(j===page?'white':'#173a31')+'">'+esc(k)+'</text></g>'})
  s+=card('<h2>正式知识页之间的链接</h2>点选节点查看引用方向。未包含待审关系。'+svg+'</svg><hr>'+link(t)+' 引用 '+(p.links.map(link).join('')||'无')+'<br>被引用于 '+(keys.filter(k=>db.pages[k].links.includes(t)).map(link).join('')||'无'))}
  if(i===3)s+=card('<h2>向已发布的知识提问</h2><textarea id="q" rows="3" maxlength="800" placeholder="2026 年 6 月松风室可以约三小时吗？">'+esc(question)+'</textarea><small>发送问题和全部正式页面至 Codex，使用账户额度。未入库的草稿不参与回答。</small><br>'+button('生成回答',"act('ask')",'go'))+(answer?card('<div class="pre">'+esc(answer)+'</div><hr>'+Object.keys(db.raw).map(raw).join('')):'')
- if(i===4)s+=card('<h2>选择文件或粘贴正文</h2><input type=file accept=".txt,.md" id="file"><textarea id="source" rows="10" maxlength="12000" placeholder="输入一条新的业务通知…"></textarea><p>UTF-8 文本，最多 12000 字。先保存到本地，再决定是否调用模型。</p>'+button('保存本地草稿',"act('save')",'go'))
+ if(i===4)s+=card('<h2>选择文件或粘贴正文</h2><input type=file accept=".txt,.md" id="file"><textarea id="source" rows="10" maxlength="12000" placeholder="输入一条新的业务通知…"></textarea><p>UTF-8 文本，最多 12000 字。自动整理会把资料和正式知识页交给 Codex 分析和复核，消耗账户额度。核验通过即发布。</p>'+button('整理并自动发布',"act('auto')",'go')+button('仅保存草稿',"act('save')"))
  $('main').innerHTML=s
  if(i===4)$('file').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<=50000)$('source').value=await f.text();else $('msg').textContent='文件过大'}
 }

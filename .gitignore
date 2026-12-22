@@ -5,3 +5,6 @@ node_modules/
 lab/S*
 !lab/S05.*
 !lab/S05-审核.md
+
+.history/
+lab/*.hold.json

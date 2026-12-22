@@ -9,7 +9,7 @@ for(const dir of ['raw','drafts','wiki','lab','impact']){
  fs.mkdirSync(join(root,dir))
  for(const f of fs.readdirSync(dir))if(fs.statSync(join(dir,f)).isFile()&&(dir!=='lab'||f.startsWith('S05')))fs.writeFileSync(join(root,dir,f),fs.readFileSync(join(dir,f)))
 }
-for(const f of ['desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','state.json','view.mjs'])fs.writeFileSync(join(root,f),fs.readFileSync(f))
+for(const f of ['organize.mjs','desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','state.json','view.mjs'])fs.writeFileSync(join(root,f),fs.readFileSync(f))
 const app=spawn(process.execPath,['desk.mjs'],{cwd:root,env:{...process.env,WIKI_PORT:'4388'},stdio:'inherit'})
 const chrome=spawn(join(process.env.USERPROFILE,'AppData/Local/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe'),['--remote-debugging-port=0','--user-data-dir='+join(root,'profile'),'about:blank'],{windowsHide:true})
 chrome.on('error',console.error)
@@ -29,6 +29,16 @@ await call('Page.navigate',{url:'http://127.0.0.1:4388/'})
 await wait(850)
 const check=async s=>{const body=await js('document.body.innerText');assert(body.includes(s),body.slice(0,300));console.log('OK',s)}
 await check('确认入库')
+if(process.argv.includes('--auto')){
+ await js('show(4);document.querySelector("textarea").value="新增场地：竹影室位于二楼，属于普通自习室，有十二个座位。";act("auto")')
+ console.log((await js('document.body.innerText')).slice(0,400))
+ await check('撤销这次发布')
+ await check('竹影室')
+ await js('window.confirm=()=>true;act("undo")')
+ assert.equal(await js('Object.keys(db.pages).length'),6)
+ await js('pick="S05";show(0)')
+ console.log('自动发布和撤销通过')
+}
 await js('show(2);document.querySelector("g").click()')
 await check('被引用于')
 await js('show(3)')
