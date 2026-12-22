@@ -6,6 +6,7 @@
 <script>
 const $=k=>document.getElementById(k),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const education=document.title.includes('知夏教务')
+if(education)$('nav').insertAdjacentHTML('afterend','<a style="color:#e2f7a4" href="/student">学生知识页 ↗</a>')
 let db,tab=education?3:0,pick='',page=0,answer='',question='',busy=false
 
 const cases=[

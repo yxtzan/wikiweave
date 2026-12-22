@@ -10,3 +10,4 @@ lab/S*
 lab/*.hold.json
 
 .school/
+students/

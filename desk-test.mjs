@@ -10,7 +10,7 @@ for(const dir of ['raw','drafts','wiki','lab','impact']){
  for(const f of fs.readdirSync(dir))if((!['raw','drafts'].includes(dir)||/^S0[123]\./.test(f))&&fs.statSync(join(dir,f)).isFile()&&(dir!=='lab'||f.startsWith('S05')))fs.writeFileSync(join(root,dir,f),fs.readFileSync(join(dir,f)))
 }
 for(const f of ['lifecycle.mjs','organize.mjs','desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','view.mjs'])fs.writeFileSync(join(root,f),fs.readFileSync(f))
-if(process.argv.includes('--school')){
+if((process.argv.includes('--school')||process.argv.includes('--student'))){
  const {prepare}=await import('./school.mjs')
  const school=prepare(join(root,'school'))
  process.chdir(school)
@@ -20,7 +20,7 @@ else{
   execFileSync(process.execPath,['wiki.mjs','apply',id],{cwd:root})
  }
 }
-const app=spawn(process.execPath,['desk.mjs'],{cwd:process.argv.includes('--school')?process.cwd():root,env:{...process.env,WIKI_PORT:'4388'},stdio:'inherit'})
+const app=spawn(process.execPath,['desk.mjs'],{cwd:(process.argv.includes('--school')||process.argv.includes('--student'))?process.cwd():root,env:{...process.env,WIKI_PORT:'4388'},stdio:'inherit'})
 const chrome=spawn(join(process.env.USERPROFILE,'AppData/Local/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe'),['--remote-debugging-port=0','--user-data-dir='+join(root,'profile'),'about:blank'],{windowsHide:true})
 chrome.on('error',console.error)
 try{
@@ -38,7 +38,24 @@ const js=async expression=>(await call('Runtime.evaluate',{expression,returnByVa
 await call('Page.navigate',{url:'http://127.0.0.1:4388/'})
 await wait(850)
 const check=async s=>{const body=await js('document.body.innerText');assert(body.includes(s),body.slice(0,300));console.log('OK',s)}
-if(process.argv.includes('--school')){
+if(process.argv.includes('--student')){
+ await js("location.href='/student'")
+ await wait(800)
+ await check('待验证')
+ await js('request("student-note")')
+ console.log(await js('data.note||document.getElementById("msg").textContent'))
+ assert(await js('!!data.note'))
+ await js('document.querySelector("input").value="1.5";request("student-answer")')
+ await check('需要复测')
+ await js('document.querySelector("input").value="3/4";request("student-answer")')
+ await check('暂不支持计算薄弱')
+ await js('document.querySelector("select").value="practice";request()')
+ await check('收集证据')
+ assert.equal(await js('data.rows.length'),0)
+ await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+ assert(await js('document.documentElement.scrollWidth<=innerWidth'))
+ console.log('student mobile OK')
+}else if(process.argv.includes('--school')){
  await check('两种补课办法')
  for(const j of [0,1,2]){
   await js('scenario('+j+');act("ask")')
@@ -87,8 +104,9 @@ await js('pick="S05";show(0);window.confirm=()=>true;act("approve")')
 await check('已入库')
 await check('送修')
 }
+if(!process.argv.includes('--student')){
 await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
 await js('act("period")');for(let i=0;i<6;i++)assert(await js('show('+i+');document.documentElement.scrollWidth<=innerWidth'))
-console.log('mobile OK')
+console.log('mobile OK')}
 ws.close()
 }finally{process.chdir(tmpdir());chrome.kill();app.kill();await wait(500);fs.rmSync(root,{recursive:true,force:true,maxRetries:3})}

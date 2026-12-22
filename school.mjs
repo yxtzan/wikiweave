@@ -6,7 +6,7 @@ export function prepare(dir){
  const root=fileURLToPath(new URL('.',import.meta.url))
  const read=f=>fs.readFileSync(join(root,f),'utf8')
  for(const folder of ['raw','drafts','wiki','lab','impact'])fs.mkdirSync(join(dir,folder),{recursive:true})
- for(const f of ['desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','view.mjs','organize.mjs','lifecycle.mjs']){
+ for(const f of ['student.mjs','student.html','desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','view.mjs','organize.mjs','lifecycle.mjs']){
   let s=read(f)
   if(['desk.html','wiki.mjs','view.mjs'].includes(f))s=s.replaceAll('森屿书房','知夏教务').replaceAll('森屿','知夏教务').replaceAll('FOREST LIBRARY','K12 SCHOOL').replaceAll('松风室可以约三小时吗？','七年级一班科学课几点开始？')
   fs.writeFileSync(join(dir,f),s)
@@ -31,6 +31,6 @@ export function prepare(dir){
 }
 if(import.meta.main){
  const dir=prepare(fileURLToPath(new URL('./.school/',import.meta.url)))
- process.env.WIKI_PORT||='4390'
+ process.env.WIKI_PORT||='4391'
  await import('./.school/desk.mjs')
 }

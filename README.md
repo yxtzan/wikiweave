@@ -1,4 +1,4 @@
-# LLM Wiki Lab · 知夏教务
+# LLM Wiki Lab · 知夏个人知识页
 
 独立学习项目，全部数据均为虚构。使用 Node.js 24，在仓库根目录运行命令。各标签按留存的课程和代码重建，包含此前阶段内容。建议在干净副本中用 git switch --detach 标签名 浏览历史版本，用 git switch main 返回。
 
@@ -13,10 +13,11 @@
 | [v0.7.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.7.0) | [本地知识工作台](工作台.md) | `node --check desk.mjs` |
 | [v0.8.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.8.0) | [自主整理与撤销](第八课.md) | `node organize-test.mjs` |
 | [v0.9.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.9.0) | [K12 教务与规则时效](education/第九课.md) | `node lifecycle-test.mjs` |
+| [v0.10.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.10.0) | [个人知识页与先修关系](education/第十课.md) | `node student-test.mjs` |
 
 ## 启动工作台
 
-默认演示为 K12 教务。运行 `node school.mjs` 后访问 http://127.0.0.1:4390/ 。旧版书房用 `node desk.mjs` 打开 4389 端口。Windows 可双击启动工作台.cmd。在线分析与问答需登录 Codex CLI，自动整理会发送全部原文和知识页并使用账户额度。请勿提交真实资料，生成页和索引也会包含正文。
+运行 `node school.mjs` 后打开 http://127.0.0.1:4391/student 体验个人知识页，或访问 http://127.0.0.1:4391/ 进入教务工作台。旧版书房用 `node desk.mjs` 打开 4389 端口。Windows 可双击启动工作台.cmd。在线分析与问答需登录 Codex CLI，自动整理会发送全部原文和知识页并使用账户额度。请勿提交真实资料，生成页和索引也会包含正文。
 
 以下第一至八课沿用独立书房示例。
 
