@@ -1,0 +1,7 @@
+node_modules/
+.env*
+*.log
+*.tmp
+lab/S*
+!lab/S05.*
+!lab/S05-审核.md
