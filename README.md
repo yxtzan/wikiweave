@@ -8,6 +8,7 @@
 | [v0.2.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.2.0) | [影响范围与多路召回](impact/第二课.md) | `node impact.mjs --test` |
 | [v0.3.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.3.0) | [业务依赖图谱](graph/第三课.md) | `node graph.mjs --test` |
 | [v0.4.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.4.0) | [规则引擎与场景模拟](simulation/第四课.md) | `node simulate.mjs --test` |
+| [v0.5.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.5.0) | [对照实验与误报分析](evaluation/第五课.md) | `node evaluation/run.mjs` |
 
 ## 第一课 · 用一次规则变更学会 LLM Wiki
 
