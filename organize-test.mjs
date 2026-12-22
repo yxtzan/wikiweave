@@ -8,7 +8,7 @@ const read=f=>fs.readFileSync(f,'utf8')
 const put=fs.writeFileSync
 try{
 for(const d of ['raw','wiki','lab','drafts'])fs.mkdirSync(join(dir,d))
-for(const f of ['wiki.mjs','state.json','view.mjs',...['raw','wiki'].flatMap(d=>fs.readdirSync(d).map(f=>d+'/'+f))])put(join(dir,f),read(f))
+for(const f of ['lifecycle.mjs','wiki.mjs','state.json','view.mjs',...['raw','wiki'].flatMap(d=>fs.readdirSync(d).map(f=>d+'/'+f))])put(join(dir,f),read(f))
 process.chdir(dir)
 const before=read('state.json'),source='竹影室属于普通自习室。松风室新增白板。'
 put('lab/S06.md',source)

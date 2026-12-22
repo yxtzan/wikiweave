@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const dir=fs.mkdtempSync(join(tmpdir(),'wiki-'))
 for(const f of ['raw','drafts'])fs.mkdirSync(join(dir,f))
-for(const f of ['wiki.mjs','view.mjs',...['S01','S02','S03'].flatMap(k=>['raw/'+k+'.md','drafts/'+k+'.json'])])fs.writeFileSync(join(dir,f),fs.readFileSync(new URL(f,import.meta.url)))
+for(const f of ['lifecycle.mjs','wiki.mjs','view.mjs',...['S01','S02','S03'].flatMap(k=>['raw/'+k+'.md','drafts/'+k+'.json'])])fs.writeFileSync(join(dir,f),fs.readFileSync(new URL(f,import.meta.url)))
 fs.mkdirSync(join(dir,'wiki'))
 function run(cmd,id='',ok=true){
  const r=spawnSync(process.execPath,['wiki.mjs',cmd,id],{cwd:dir,encoding:'utf8'})
@@ -35,7 +35,7 @@ fs.writeFileSync(join(dir,file),orig)
 run('apply','S03')
 assert(read(room).includes('两小时')&&read(room).includes('四小时'))
 assert.equal(read('wiki/听雨室.md'),other)
-assert.match(run('ask','六月松风室'),/四小时/)
+assert.match(run('ask','2026年6月18日松风室'),/四小时/)
 assert.match(run('apply','S03',false),/已导入/)
 run('build')
 run('lint')

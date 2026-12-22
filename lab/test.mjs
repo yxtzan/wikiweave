@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {spawnSync} from 'node:child_process'
+import {spawnSync,execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const dir=fs.mkdtempSync(join(tmpdir(),'review-'))
 const put=(p,x)=>fs.writeFileSync(join(dir,p),x)
@@ -9,8 +9,11 @@ const get=p=>fs.readFileSync(join(dir,p),'utf8')
 const copy=f=>put(f,fs.readFileSync(new URL('../'+f,import.meta.url)))
 try{
 for(const f of ['raw','drafts','impact','wiki','lab'])fs.mkdirSync(join(dir,f))
-for(const f of ['learn.mjs','wiki.mjs','view.mjs','impact.mjs','impact/词表.json','state.json','lab/S05.md','lab/S05.json'])copy(f)
-for(const dirName of ['raw','wiki'])for(const f of fs.readdirSync(new URL('../'+dirName+'/',import.meta.url)))copy(dirName+'/'+f)
+for(const f of ['learn.mjs','lifecycle.mjs','wiki.mjs','view.mjs','impact.mjs','impact/词表.json','lab/S05.md','lab/S05.json'])copy(f)
+for(const id of ['S01','S02','S03']){
+ copy('raw/'+id+'.md');copy('drafts/'+id+'.json')
+ execFileSync(process.execPath,['wiki.mjs','apply',id],{cwd:dir})
+}
 function run(op,expected){
  const r=spawnSync(process.execPath,['learn.mjs',op,'S05'],{cwd:dir,encoding:'utf8'})
  if(expected){assert.notEqual(r.status,0);assert.match(r.stderr,expected)}

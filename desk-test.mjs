@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import {spawn} from 'node:child_process'
+import {spawn,execFileSync} from 'node:child_process'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
@@ -7,10 +7,20 @@ import {setTimeout as wait} from 'node:timers/promises'
 const root=fs.mkdtempSync(join(tmpdir(),'wikiui-'))
 for(const dir of ['raw','drafts','wiki','lab','impact']){
  fs.mkdirSync(join(root,dir))
- for(const f of fs.readdirSync(dir))if(fs.statSync(join(dir,f)).isFile()&&(dir!=='lab'||f.startsWith('S05')))fs.writeFileSync(join(root,dir,f),fs.readFileSync(join(dir,f)))
+ for(const f of fs.readdirSync(dir))if((!['raw','drafts'].includes(dir)||/^S0[123]\./.test(f))&&fs.statSync(join(dir,f)).isFile()&&(dir!=='lab'||f.startsWith('S05')))fs.writeFileSync(join(root,dir,f),fs.readFileSync(join(dir,f)))
 }
-for(const f of ['organize.mjs','desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','state.json','view.mjs'])fs.writeFileSync(join(root,f),fs.readFileSync(f))
-const app=spawn(process.execPath,['desk.mjs'],{cwd:root,env:{...process.env,WIKI_PORT:'4388'},stdio:'inherit'})
+for(const f of ['lifecycle.mjs','organize.mjs','desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','view.mjs'])fs.writeFileSync(join(root,f),fs.readFileSync(f))
+if(process.argv.includes('--school')){
+ const {prepare}=await import('./school.mjs')
+ const school=prepare(join(root,'school'))
+ process.chdir(school)
+}
+else{
+ for(const id of ['S01','S02','S03']){
+  execFileSync(process.execPath,['wiki.mjs','apply',id],{cwd:root})
+ }
+}
+const app=spawn(process.execPath,['desk.mjs'],{cwd:process.argv.includes('--school')?process.cwd():root,env:{...process.env,WIKI_PORT:'4388'},stdio:'inherit'})
 const chrome=spawn(join(process.env.USERPROFILE,'AppData/Local/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe'),['--remote-debugging-port=0','--user-data-dir='+join(root,'profile'),'about:blank'],{windowsHide:true})
 chrome.on('error',console.error)
 try{
@@ -28,6 +38,22 @@ const js=async expression=>(await call('Runtime.evaluate',{expression,returnByVa
 await call('Page.navigate',{url:'http://127.0.0.1:4388/'})
 await wait(850)
 const check=async s=>{const body=await js('document.body.innerText');assert(body.includes(s),body.slice(0,300));console.log('OK',s)}
+if(process.argv.includes('--school')){
+ await check('两种补课办法')
+ for(const j of [0,1,2]){
+  await js('scenario('+j+');act("ask")')
+  console.log(await js('answer||document.getElementById("msg").textContent'))
+  assert(await js('answer.length>0'))
+ }
+ await js('act("period")')
+ await check('已过期')
+ await js('document.querySelectorAll("main button")[1].click()')
+ await wait(400)
+ await check('2026-06-30')
+ await check('生效中')
+ await js('show(0)')
+ await check('S16')
+}else{
 await check('确认入库')
 if(process.argv.includes('--auto')){
  await js('show(4);document.querySelector("textarea").value="新增场地：竹影室位于二楼，属于普通自习室，有十二个座位。";act("auto")')
@@ -44,7 +70,7 @@ await check('被引用于')
 await js('show(3)')
 await check('生成回答')
 if(process.argv.includes('--online')){
- await js('document.querySelector("textarea").value="听雨室的投影仪7月8日要送修吗？";act("ask")')
+ await js('document.querySelector("textarea").value="听雨室的投影仪2026年7月8日要送修吗？";act("ask")')
  console.log(await js('answer||document.getElementById("msg").textContent'))
  assert(await js('answer.length>0'))
 }
@@ -60,8 +86,9 @@ assert(!(await js('document.body.innerText')).includes('送修'))
 await js('pick="S05";show(0);window.confirm=()=>true;act("approve")')
 await check('已入库')
 await check('送修')
+}
 await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
-for(let i=0;i<5;i++)assert(await js('show('+i+');document.documentElement.scrollWidth<=innerWidth'))
+await js('act("period")');for(let i=0;i<6;i++)assert(await js('show('+i+');document.documentElement.scrollWidth<=innerWidth'))
 console.log('mobile OK')
 ws.close()
-}finally{chrome.kill();app.kill();await wait(500);fs.rmSync(root,{recursive:true,force:true,maxRetries:3})}
+}finally{process.chdir(tmpdir());chrome.kill();app.kill();await wait(500);fs.rmSync(root,{recursive:true,force:true,maxRetries:3})}

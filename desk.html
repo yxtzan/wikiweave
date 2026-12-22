@@ -5,8 +5,18 @@
 <header><strong>◒ 森屿</strong><nav id="nav"></nav><button class="plus" onclick="show(4)">＋ 导入资料</button></header><div id="msg" role="status"></div><main id="main"></main>
 <script>
 const $=k=>document.getElementById(k),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let db,tab=0,pick='',page=0,answer='',question='',busy=false
-const tabs=['待审核','知识库','关系图','知识问答','导入资料']
+const education=document.title.includes('知夏教务')
+let db,tab=education?3:0,pick='',page=0,answer='',question='',busy=false
+
+const cases=[
+ ['2026-06-30','个人请假','七年级一班今天科学实验课在哪里上？孩子生病，最迟几点请假？'],
+ ['2026-06-30','学校调课','一班因学校改了时间赶不上课，要提前两小时请假吗？会扣补课次数吗？'],
+ ['2026-07-07','跨月恢复','七年级一班今天的科学实验课几点开始，在哪间教室？'],
+ ['2026-06-30','家长通知','请给七年级一班家长写一条今天科学实验课调课通知，说明不能到课怎么办。']
+]
+function scenario(j){chosen=cases[j][0];question=cases[j][2];answer='';show(3)}
+let chosen='',period=null
+const tabs=['待审核','知识库','关系图','知识问答','导入资料','规则时效']
 const button=(text,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+esc(text)+'</button>'
 const card=s=>'<article>'+s+'</article>'
 const raw=k=>'<details><summary>'+esc(k)+' · 查看原文</summary><div class="pre">'+esc(db.raw[k]||'')+'</div></details>'
@@ -23,7 +33,8 @@ async function act(op){
  $('msg').textContent=({auto:'正在保存、生成修改计划并复核，完成后自动发布…',organize:'正在整理与复核，核验通过将自动发布…',undo:'正在恢复上一版本…',preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在依据正式知识页生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
  document.querySelectorAll('button').forEach(b=>b.disabled=true)
  try{
- if(op==='ask'){question=$('q').value;answer=(await api(op,{value:question})).answer}
+ if(op==='period'){period=await api('period',{date:chosen});tab=5}
+ else if(op==='ask'){question=$('q').value;answer=(await api(op,{value:question,date:chosen})).answer}
  else{
  if(op==='save'||op==='auto'){pick=(await api('save',{value:$('source').value})).id;tab=0}
  if(op==='auto'||op==='organize'){
@@ -55,7 +66,7 @@ function review(d){
 function show(i){
  tab=i;$('msg').textContent=''
  const keys=Object.keys(db.pages),t=keys[page],p=db.pages[t]
- $('nav').innerHTML=tabs.slice(0,4).map((n,j)=>button(n,'show('+j+')',i===j?'on':'')).join('')
+ $('nav').innerHTML=tabs.slice(0,4).map((n,j)=>button(n,'show('+j+')',i===j?'on':'')).join('')+button('规则时效',"act('period')",i===5?'on':'')
  const grid=(a,b)=>'<div class="grid"><aside>'+a+'</aside><div>'+b+'</div></div>'
  const link=k=>button(k,'page='+keys.indexOf(k)+';show(1)')
  let s='<small>本地教学库　 /　'+keys.length+' 个页面　 /　'+db.docs.length+' 份待处理</small><h1>'+tabs[i]+'</h1>'
@@ -70,10 +81,27 @@ function show(i){
  keys.forEach((k,j)=>{const [x,y]=xy(j);db.pages[k].links.forEach(l=>{const [a,b]=xy(keys.indexOf(l));svg+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+([k,l].includes(t)?'#29816a':'#d3dfdc')+'" stroke-width="3"/>'})})
  keys.forEach((k,j)=>{const [x,y]=xy(j);svg+='<g onclick="page='+j+';show(2)"><rect x="'+(x-78)+'" y="'+(y-24)+'" width="156" height="48" rx="16" fill="'+(j===page?'#195846':'#e8f0e6')+'"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20" fill="'+(j===page?'white':'#173a31')+'">'+esc(k)+'</text></g>'})
  s+=card('<h2>正式知识页之间的链接</h2>点选节点查看引用方向。未包含待审关系。'+svg+'</svg><hr>'+link(t)+' 引用 '+(p.links.map(link).join('')||'无')+'<br>被引用于 '+(keys.filter(k=>db.pages[k].links.includes(t)).map(link).join('')||'无'))}
- if(i===3)s+=card('<h2>向已发布的知识提问</h2><textarea id="q" rows="3" maxlength="800" placeholder="2026 年 6 月松风室可以约三小时吗？">'+esc(question)+'</textarea><small>发送问题和全部正式页面至 Codex，使用账户额度。未入库的草稿不参与回答。</small><br>'+button('生成回答',"act('ask')",'go'))+(answer?card('<div class="pre">'+esc(answer)+'</div><hr>'+Object.keys(db.raw).map(raw).join('')):'')
+ const calendar='<label>适用日期　<input type="date" id="date" value="'+esc(chosen)+'"></label> '+button('按问题或今天','changeDay(&quot;&quot;)')+button('6 月末','changeDay(&quot;2026-06-30&quot;)')+button('7 月初','changeDay(&quot;2026-07-01&quot;)')
+ if(i===5){
+ const count=period.items.filter(x=>x.eligible).length
+ s+=card(calendar+'<h2>'+period.date+' · 可用于问答 '+count+' / '+period.items.length+' 条</h2>按北京时间计算，首尾两日均生效。未标期限仅代表没有识别到时限。'+button('按此日期提问','chosen=period.date;answer=&quot;&quot;;show(3)','go'))
+ for(const status of ['生效中','未生效','已过期','待核实','未标期限']){
+ const rows=period.items.filter(x=>x.status===status)
+ if(rows.length)s+=card('<h2>'+status+' · '+rows.length+'</h2>'+rows.map(x=>'<p>'+link(x.title)+' '+esc(x.text)+'</p><small>'+esc(x.from?x.from+' 至 '+x.to+'　':'')+esc(x.refs.map(r=>r[0]).join(' / '))+'</small>').join('<hr>'))
+ }
+ }
+ if(i===3&&education)s+=card('<small>K12　 /　七年级科学实验课　 ·　虚构学校</small><h2>同一节课，为什么有两种补课办法？</h2><p>选一个案例，核对日期和问题，再生成回答。</p>'+cases.map((c,j)=>button(c[1],'scenario('+j+')',question===c[2]?'on':'')).join(''))
+ if(i===3)s+=card(calendar+'<h2>向已发布的知识提问</h2><textarea id="q" rows="3" maxlength="800" placeholder="松风室可以约三小时吗？">'+esc(question)+'</textarea><small>留空时按问题中的完整日期或北京时间今天查询。只向 Codex 发送问题和筛选后的事实，使用账户额度。</small><br>'+button('生成回答',"act('ask')",'go'))+(answer?card('<div class="pre">'+esc(answer)+'</div><hr>'+Object.keys(db.raw).map(raw).join('')):'')
  if(i===4)s+=card('<h2>选择文件或粘贴正文</h2><input type=file accept=".txt,.md" id="file"><textarea id="source" rows="10" maxlength="12000" placeholder="输入一条新的业务通知…"></textarea><p>UTF-8 文本，最多 12000 字。自动整理会把资料和正式知识页交给 Codex 分析和复核，消耗账户额度。核验通过即发布。</p>'+button('整理并自动发布',"act('auto')",'go')+button('仅保存草稿',"act('save')"))
  $('main').innerHTML=s
+ if($('date'))$('date').onchange=e=>changeDay(e.target.value)
  if(i===4)$('file').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<=50000)$('source').value=await f.text();else $('msg').textContent='文件过大'}
+}
+function changeDay(day){
+ if(busy)return
+ if($('q'))question=$('q').value
+ chosen=day;answer=''
+ if(tab===5)act('period');else show(3)
 }
 act('list')
 </script></html>

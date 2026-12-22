@@ -1,3 +1,4 @@
+import {lookup,questionDate} from './lifecycle.mjs'
 import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
@@ -46,10 +47,12 @@ function run(){
  }
  if(cmd==='ask'){
  assert(id,'请提供问题')
+ const view=lookup(db,questionDate(id,process.argv[4]))
+ console.log('适用日期',view.date)
  const ranked=entries().map(([t,p])=>{let txt=t+p.facts.map(f=>f.text).join('');return [t,(id.includes(t)?100:0)+[...id].filter((x,i)=>i&&txt.includes(id.slice(i-1,i+1))).length]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3)
  let result=new Set(ranked.flatMap(([k])=>[k,...pages[k].links,...back(k)]))
  console.log('问题',id,'\n以下是本地证据，尚未调用模型。无相关资料时不要猜。')
- for(let k of result)console.log(k,JSON.stringify(pages[k].facts))
+ for(let k of result)if(view.pages[k])console.log(k,JSON.stringify(view.pages[k].facts))
  if(!result.size)console.log('无匹配，请查目录或更换关键词')
  return
  }

@@ -8,3 +8,5 @@ lab/S*
 
 .history/
 lab/*.hold.json
+
+.school/
