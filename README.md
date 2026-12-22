@@ -10,6 +10,11 @@
 | [v0.4.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.4.0) | [规则引擎与场景模拟](simulation/第四课.md) | `node simulate.mjs --test` |
 | [v0.5.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.5.0) | [对照实验与误报分析](evaluation/第五课.md) | `node evaluation/run.mjs` |
 | [v0.6.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.6.0) | [模型编译与人工审核](lab/第六课.md) | `node lab/test.mjs` |
+| [v0.7.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.7.0) | [本地知识工作台](工作台.md) | `node --check desk.mjs` |
+
+## 启动工作台
+
+运行 `node desk.mjs` 后访问 http://127.0.0.1:4387/ 。Windows 可双击启动工作台.cmd。在线分析与问答需登录 Codex CLI，会发送教学资料并使用账户额度。请勿提交真实资料，生成页和索引也会包含正文。
 
 ## 第一课 · 用一次规则变更学会 LLM Wiki
 

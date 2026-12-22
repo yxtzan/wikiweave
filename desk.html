@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>森屿 · 知识工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#163d36;font:15px/1.75 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}header{background:#123d36;color:white;padding:19px 5%;display:flex;align-items:center;gap:32px;flex-wrap:wrap}strong{font-size:21px;letter-spacing:2px}nav{display:flex;gap:6px;flex-wrap:wrap}button,input,textarea,select{font:inherit;border:1px solid #d7dfd8;border-radius:9px;color:inherit;padding:8px 14px;background:white;max-width:100%}button{cursor:pointer;margin:3px}button:hover{border-color:#528373}button:disabled{opacity:.5;cursor:wait}nav button{background:transparent;border:0;color:#bfd1c9;margin:0}nav .on{color:white;background:#31564c}main{max-width:1160px;margin:auto;padding:32px 4%}h1{font:700 32px Georgia,serif;margin:5px 0 22px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64786f}small{letter-spacing:1px}.grid{display:grid;grid-template-columns:32% minmax(0,1fr);gap:22px;align-items:start}article{background:white;padding:23px;border:1px solid #e2e6e0;border-radius:16px;margin-bottom:15px}aside button{width:100%;text-align:left;margin:0 0 8px;padding:14px}.on,.new{background:#e3f3e7;border-color:#8cc4a5}.new,blockquote{border-radius:8px;padding:14px;margin:12px 0}blockquote{background:#f5f5ef;color:#51655f;font-size:14px}b{color:#27705b}hr{border:0;border-top:1px solid #e2e6e0;margin:20px 0}.go{background:#176451;color:white;border:0}.plus{background:#dff59a;color:#173d33;margin-left:auto;border:0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pre{white-space:pre-wrap}.tag{display:inline-block;color:#73571f;background:#fff2cd;padding:2px 9px;border-radius:6px;font-size:13px}textarea{width:100%;resize:vertical;margin:12px 0}#msg{position:sticky;top:0;background:#ffe6be;text-align:center;z-index:2}#msg:not(:empty){padding:10px}svg{width:100%}g{cursor:pointer}g:hover rect{stroke:#219d75;stroke-width:3}details{margin:12px 0}summary{cursor:pointer} @media(max-width:720px){.grid{display:block}header{gap:9px;padding:12px}nav{order:3;gap:0}nav button{padding:6px 9px}main{padding:20px 12px}article{padding:16px}h1{font-size:26px}aside{max-height:210px;overflow:auto;margin-bottom:15px}}
+</style>
+<header><strong>◒ 森屿</strong><nav id="nav"></nav><button class="plus" onclick="show(4)">＋ 导入资料</button></header><div id="msg" role="status"></div><main id="main"></main>
+<script>
+const $=k=>document.getElementById(k),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let db,tab=0,pick='',page=0,answer='',question='',busy=false
+const tabs=['待审核','知识库','关系图','知识问答','导入资料']
+const button=(text,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+esc(text)+'</button>'
+const card=s=>'<article>'+s+'</article>'
+const raw=k=>'<details><summary>'+esc(k)+' · 查看原文</summary><div class="pre">'+esc(db.raw[k]||'')+'</div></details>'
+async function api(op,extra={}){
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
+ const v=await r.json();if(v.error)throw Error(v.error);return v
+}
+async function act(op){
+ if(busy)return
+ const d=db?.docs.find(x=>x.id===pick)
+ if(op==='approve'&&!confirm('确认把 '+pick+' 的新增事实写入正式知识库？关系建议不会自动生效。'))return
+ busy=true
+ $('msg').textContent=({preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在依据正式知识页生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
+ document.querySelectorAll('button').forEach(b=>b.disabled=true)
+ try{
+ if(op==='ask'){question=$('q').value;answer=(await api(op,{value:question})).answer}
+ else{
+ if(op==='save'){pick=(await api(op,{value:$('source').value})).id;tab=0}
+ if(op==='preview'||op==='approve')await api(op,{id:pick,token:d?.token})
+ db=await api('list')
+ if(op==='approve'){page=Object.keys(db.pages).indexOf(d.p.changes[0].title);tab=1;answer=''}
+ }
+ show(tab);$('msg').textContent=op==='approve'?'已入库，下面是更新后的页面。':''
+ }catch(e){$('msg').textContent=e.message}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+function review(d){
+ if(!d)return card('暂无待审核资料。')
+ const p=d.p
+ let s=card('<div class="row"><h2>'+esc(d.id)+' · 原始资料</h2><span class="tag">'+(d.stale?'需重新分析':p?'待人工确认':'本地草稿')+'</span></div><p class="pre">'+esc(d.source)+'</p><small>分析会向 Codex 发送原文和全部正式知识页，使用账户额度。</small><br>'+button(p?'重新分析':'模型分析',"act('preview')",p?'':'go'))
+ if(!p||d.stale)return s
+ s+=card('<small>01　检索与判断</small><h2>'+d.hits.length+' 个候选页 · '+new Set(p.changes.map(c=>c.title)).size+' 页建议修改</h2>'+esc(d.hits.join(' / '))+'<p>'+esc(p.analysis)+'</p><details><summary>实体、动作与条件</summary>'+esc([...p.entities,p.action,p.condition].join(' · '))+'</details>')
+ s+=card('<small>02　核对修改</small>'+p.changes.map(c=>'<h2>'+esc(c.title)+'</h2><div class="muted">保留原文</div>'+db.pages[c.title].facts.map(f=>esc(f.text)).join('<br>')+'<div class="new"><b>＋ 追加</b>　'+esc(c.text)+'</div><blockquote>依据　'+esc(c.quote)+'</blockquote>').join('<hr>')+'<details><summary>关系建议 · 仅供参考</summary>'+p.edges.map(e=>esc([e.from,e.relation,e.to].join(' → '))+'<blockquote>'+esc(e.quote)+'</blockquote>').join('')+'</details>'+(p.changes.length?button('确认入库',"act('approve')",'go'):'没有可追加的事实'))
+ return s
+}
+function show(i){
+ tab=i;$('msg').textContent=''
+ const keys=Object.keys(db.pages),t=keys[page],p=db.pages[t]
+ $('nav').innerHTML=tabs.slice(0,4).map((n,j)=>button(n,'show('+j+')',i===j?'on':'')).join('')
+ const grid=(a,b)=>'<div class="grid"><aside>'+a+'</aside><div>'+b+'</div></div>'
+ const link=k=>button(k,'page='+keys.indexOf(k)+';show(1)')
+ let s='<small>本地教学库　 /　'+keys.length+' 个页面　 /　'+db.docs.length+' 份待处理</small><h1>'+tabs[i]+'</h1>'
+ if(i===0){
+ if(!db.docs.some(x=>x.id===pick))pick=db.docs[0]?.id
+ s+=grid(db.docs.map((d,j)=>button(d.id+' · '+d.source.slice(0,36),'pick=db.docs['+j+'].id;show(0)',pick===d.id?'on':'')).join(''),review(db.docs.find(x=>x.id===pick)))}
+ if(i===1)s+=grid(keys.map((k,j)=>button(k,'page='+j+';show(1)',j===page?'on':'')).join(''),card('<h2>'+esc(t)+'</h2>'+p.facts.map(f=>esc(f.text)+'<blockquote>'+f.refs.map(([k,q])=>esc(k+'　'+q)).join('<br>')+'</blockquote>').join('')+p.links.map(link).join(''))+card('<h2>原始资料</h2>'+Object.keys(db.raw).map(raw).join('')))
+ if(i===2){
+ const xy=j=>[300+208*Math.cos(j*2*Math.PI/keys.length),180+135*Math.sin(j*2*Math.PI/keys.length)]
+ let svg='<svg viewBox="0 0 600 360">'
+ keys.forEach((k,j)=>{const [x,y]=xy(j);db.pages[k].links.forEach(l=>{const [a,b]=xy(keys.indexOf(l));svg+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+([k,l].includes(t)?'#29816a':'#d3dfdc')+'" stroke-width="3"/>'})})
+ keys.forEach((k,j)=>{const [x,y]=xy(j);svg+='<g onclick="page='+j+';show(2)"><rect x="'+(x-78)+'" y="'+(y-24)+'" width="156" height="48" rx="16" fill="'+(j===page?'#195846':'#e8f0e6')+'"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20" fill="'+(j===page?'white':'#173a31')+'">'+esc(k)+'</text></g>'})
+ s+=card('<h2>正式知识页之间的链接</h2>点选节点查看引用方向。未包含待审关系。'+svg+'</svg><hr>'+link(t)+' 引用 '+(p.links.map(link).join('')||'无')+'<br>被引用于 '+(keys.filter(k=>db.pages[k].links.includes(t)).map(link).join('')||'无'))}
+ if(i===3)s+=card('<h2>向已发布的知识提问</h2><textarea id="q" rows="3" maxlength="800" placeholder="2026 年 6 月松风室可以约三小时吗？">'+esc(question)+'</textarea><small>发送问题和全部正式页面至 Codex，使用账户额度。未入库的草稿不参与回答。</small><br>'+button('生成回答',"act('ask')",'go'))+(answer?card('<div class="pre">'+esc(answer)+'</div><hr>'+Object.keys(db.raw).map(raw).join('')):'')
+ if(i===4)s+=card('<h2>选择文件或粘贴正文</h2><input type=file accept=".txt,.md" id="file"><textarea id="source" rows="10" maxlength="12000" placeholder="输入一条新的业务通知…"></textarea><p>UTF-8 文本，最多 12000 字。先保存到本地，再决定是否调用模型。</p>'+button('保存本地草稿',"act('save')",'go'))
+ $('main').innerHTML=s
+ if(i===4)$('file').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<=50000)$('source').value=await f.text();else $('msg').textContent='文件过大'}
+}
+act('list')
+</script></html>

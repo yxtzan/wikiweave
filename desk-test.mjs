@@ -1,0 +1,57 @@
+import fs from 'node:fs'
+import {spawn} from 'node:child_process'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import assert from 'node:assert/strict'
+import {setTimeout as wait} from 'node:timers/promises'
+const root=fs.mkdtempSync(join(tmpdir(),'wikiui-'))
+for(const dir of ['raw','drafts','wiki','lab','impact']){
+ fs.mkdirSync(join(root,dir))
+ for(const f of fs.readdirSync(dir))if(fs.statSync(join(dir,f)).isFile()&&(dir!=='lab'||f.startsWith('S05')))fs.writeFileSync(join(root,dir,f),fs.readFileSync(join(dir,f)))
+}
+for(const f of ['desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','state.json','view.mjs'])fs.writeFileSync(join(root,f),fs.readFileSync(f))
+const app=spawn(process.execPath,['desk.mjs'],{cwd:root,env:{...process.env,WIKI_PORT:'4388'},stdio:'inherit'})
+const chrome=spawn(join(process.env.USERPROFILE,'AppData/Local/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe'),['--remote-debugging-port=0','--user-data-dir='+join(root,'profile'),'about:blank'],{windowsHide:true})
+chrome.on('error',console.error)
+try{
+const portfile=join(root,'profile/DevToolsActivePort')
+for(let i=0;i<60&&!fs.existsSync(portfile);i++)await wait(150)
+const port=fs.readFileSync(portfile,'utf8').split('\n')[0]
+const target=(await (await fetch('http://127.0.0.1:'+port+'/json')).json())[0]
+const ws=new WebSocket(target.webSocketDebuggerUrl)
+await new Promise(r=>ws.onopen=r)
+let n=0
+const jobs={}
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)jobs[m.id](m.result)}
+const call=(method,params={})=>new Promise(r=>{jobs[++n]=r;ws.send(JSON.stringify({id:n,method,params}))})
+const js=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value
+await call('Page.navigate',{url:'http://127.0.0.1:4388/'})
+await wait(850)
+const check=async s=>{const body=await js('document.body.innerText');assert(body.includes(s),body.slice(0,300));console.log('OK',s)}
+await check('确认入库')
+await js('show(2);document.querySelector("g").click()')
+await check('被引用于')
+await js('show(3)')
+await check('生成回答')
+if(process.argv.includes('--online')){
+ await js('document.querySelector("textarea").value="听雨室的投影仪7月8日要送修吗？";act("ask")')
+ console.log(await js('answer||document.getElementById("msg").textContent'))
+ assert(await js('answer.length>0'))
+}
+await js('show(4);document.querySelector("textarea").value="新通知";act("save")')
+await check('本地草稿')
+if(process.argv.includes('--online')){
+ await js('pick="S05";show(0);act("preview")')
+ await check('确认入库')
+ assert(await js('!document.getElementById("msg").textContent'))
+}
+await js('show(1);page=Object.keys(db.pages).indexOf("听雨室");show(1)')
+assert(!(await js('document.body.innerText')).includes('送修'))
+await js('pick="S05";show(0);window.confirm=()=>true;act("approve")')
+await check('已入库')
+await check('送修')
+await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+for(let i=0;i<5;i++)assert(await js('show('+i+');document.documentElement.scrollWidth<=innerWidth'))
+console.log('mobile OK')
+ws.close()
+}finally{chrome.kill();app.kill();await wait(500);fs.rmSync(root,{recursive:true,force:true,maxRetries:3})}
