@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>森屿书房 · 签到实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:920px;padding:5vw 4vw;background:#f5f4ed;color:#143e39;font:16px/1.7 system-ui}small{letter-spacing:2px}h1{font-size:clamp(28px,5vw,46px);margin:6px 0}button,input,select{font:inherit;border:1px solid #c7d2c9;border-radius:9px;background:white;padding:7px 10px;color:inherit}button{cursor:pointer;margin:4px 2px}button:hover{background:#daf0da}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:24px 0}input,select{display:block;width:100%}section{background:#113c38;color:#fcfaf1;border-radius:20px;padding:5%;margin:22px 0}h2{margin:0;color:#e5efac}article{position:relative;height:12px;background:#ffffff20;border-radius:8px;margin:6px 0 16px}i{position:absolute;height:100%;border-radius:8px;background:#aadfc5}#out{background:#ffa980}p{margin:8px 0}footer{font-size:14px}a{color:inherit}
+</style>
+<small>森屿书房　 /　实验 04</small><h1>闸机断电，还能签到吗？</h1>
+<p>先猜一次结果，再改到场时间或换一家场馆。</p>
+<div id="cases"></div>
+<form id="controls" onsubmit="return false"><label>场馆<select><option>甲馆</option><option>乙馆</option><option>丙馆</option></select></label>
+<label>预约开始<input type=time value="09:00"></label><label>读者到场<input type=time value="09:00"></label><label>断电<input type=time value="09:00"></label><label>恢复<input type=time value="09:30"></label></form>
+<section aria-live="polite"><h2 id="status"></h2><p id="detail"></p><div id="bars">
+<div id="w"></div><article><i id="win"></i></article>
+<div id="o"></div><article><i id="out"></i></article>
+<div id="why"></div></div></section>
+<footer>虚构场景 · 同日单次断电，恢复时立即可用。假设读者尚未签到，到场后一直留在现场。能签到不代表已经签到。<br><a href="../raw/S01.md">预约须知</a>　<a href="../graph/设备说明.md">场馆配置</a></footer>
+<script>
+/*RULE*/
+const el=id=>document.getElementById(id),fields=[...el('controls').elements]
+function draw(){
+ const [s,a,d,b,c]=fields.map(f=>f.value)
+ try{
+ const r=simulate(sites,s,a,b,c,d)
+ el('bars').hidden=false
+ el('status').textContent=r.status
+ el('detail').textContent=r.detail
+ el('w').textContent='签到窗口　'+a+' — '+r.deadline+'　到场 '+d
+ el('o').textContent='断电时段　'+b+' — '+c
+ el('why').textContent=sites[s].proof.join(' ')
+ const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
+ const low=Math.min(mins(a),mins(b)),span=Math.max(mins(r.deadline),mins(c))-low
+ for(const [id,x,y] of [['win',a,r.deadline],['out',b,c]]){
+ el(id).style.left=(mins(x)-low)*100/span+'%'
+ el(id).style.width=(mins(y)-mins(x))*100/span+'%'}
+ }catch(e){el('bars').hidden=true;el('status').textContent='请检查时间';el('detail').textContent=e.message}
+}
+for(const [name,b,c,d] of [['提前恢复','09:00','09:05'],['全程停电','09:00','09:30'],['窗口结束后','09:20','09:40'],['恰好到点','09:00','09:15'],['到场前断电','09:05','09:30','09:06']]){
+ const btn=document.createElement('button');btn.textContent=name
+ btn.onclick=()=>{['09:00',d||'09:00',b,c].forEach((v,i)=>fields[i+1].value=v);draw()}
+ el('cases').append(btn)}
+el('controls').oninput=draw;draw()
+</script></html>

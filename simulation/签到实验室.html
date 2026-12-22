@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>森屿书房 · 签到实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:920px;padding:5vw 4vw;background:#f5f4ed;color:#143e39;font:16px/1.7 system-ui}small{letter-spacing:2px}h1{font-size:clamp(28px,5vw,46px);margin:6px 0}button,input,select{font:inherit;border:1px solid #c7d2c9;border-radius:9px;background:white;padding:7px 10px;color:inherit}button{cursor:pointer;margin:4px 2px}button:hover{background:#daf0da}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:24px 0}input,select{display:block;width:100%}section{background:#113c38;color:#fcfaf1;border-radius:20px;padding:5%;margin:22px 0}h2{margin:0;color:#e5efac}article{position:relative;height:12px;background:#ffffff20;border-radius:8px;margin:6px 0 16px}i{position:absolute;height:100%;border-radius:8px;background:#aadfc5}#out{background:#ffa980}p{margin:8px 0}footer{font-size:14px}a{color:inherit}
+</style>
+<small>森屿书房　 /　实验 04</small><h1>闸机断电，还能签到吗？</h1>
+<p>先猜一次结果，再改到场时间或换一家场馆。</p>
+<div id="cases"></div>
+<form id="controls" onsubmit="return false"><label>场馆<select><option>甲馆</option><option>乙馆</option><option>丙馆</option></select></label>
+<label>预约开始<input type=time value="09:00"></label><label>读者到场<input type=time value="09:00"></label><label>断电<input type=time value="09:00"></label><label>恢复<input type=time value="09:30"></label></form>
+<section aria-live="polite"><h2 id="status"></h2><p id="detail"></p><div id="bars">
+<div id="w"></div><article><i id="win"></i></article>
+<div id="o"></div><article><i id="out"></i></article>
+<div id="why"></div></div></section>
+<footer>虚构场景 · 同日单次断电，恢复时立即可用。假设读者尚未签到，到场后一直留在现场。能签到不代表已经签到。<br><a href="../raw/S01.md">预约须知</a>　<a href="../graph/设备说明.md">场馆配置</a></footer>
+<script>
+function simulate(sites,site,start,off,on,arrival=start){
+ function minutes(s){
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s))throw Error('时间格式应为 HH:MM')
+  return +s.slice(0,2)*60 + +s.slice(3)
+ }
+ const [a,b,c,d]=[start,off,on,arrival].map(minutes)
+ const end=a+15,first=Math.max(a,d)
+ if(c<=b||end>=1440)throw Error('请选择同一天的时间，恢复须晚于断电，签到期限不能跨日')
+ if(!Object.hasOwn(sites,site))throw Error('未知场馆')
+ const graph=sites[site].status
+ const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+ const result=(status,detail)=>({status,detail,deadline:clock(end),graph})
+ if(first>end)return result('到达已超时','即使不断电，到达时也已超过期限。')
+ const down=b<=first&&first<c
+ const mobile=down&&graph==='有替代渠道'
+ const earliest=down&&!mobile?c:first
+ const uncertain=down&&!['存在风险','有替代渠道'].includes(graph)
+ if(earliest<end)return result('有签到机会',clock(earliest)+' 可通过'+(mobile?'手机确认':'刷卡核验')+'，距截止还有 '+(end-earliest)+' 分钟。'+(uncertain?'其他渠道可能更早可用。':''))
+ if(earliest===end)return result('临界待确认','已知渠道恰在截止时刻可用，需核对截止秒和释放顺序。'+(uncertain?'另需核实备用渠道。':''))
+ if(uncertain)return result('渠道待核实','刷卡来不及，需核实是否可以代签或使用其他渠道。')
+ return result('无法按时签到','到达后一直无法刷卡，恢复比期限晚 '+(c-end)+' 分钟。按原规则存在自动释放风险。')
+}
+const sites={"甲馆":{"status":"存在风险","detail":"已知全部渠道受阻。若故障覆盖完整签到窗口，未签到的预约有被释放的风险。","proof":["闸机断电时，刷卡核验不可用。","签到只能通过刷卡核验完成。","S01 所有预约均须在开始后十五分钟内签到，逾时自动释放。"],"hits":[{"path":["闸机断电","刷卡核验","签到","预约释放风险"],"titles":["签到","松风室"]}]},"乙馆":{"status":"有替代渠道","detail":"手机确认仍可用，无法据此认定签到中断。","proof":["闸机断电时，刷卡核验不可用。","签到可通过刷卡核验或手机确认完成。手机确认独立运行，当前可用。","S01 所有预约均须在开始后十五分钟内签到，逾时自动释放。"],"hits":[{"path":["闸机断电","刷卡核验","签到","预约释放风险"],"titles":["签到","松风室"]}]},"丙馆":{"status":"待核实","detail":"请确认是否存在可用的其他签到渠道。","proof":["闸机断电时，刷卡核验不可用。","刷卡核验可以完成签到，其他渠道情况未知。","S01 所有预约均须在开始后十五分钟内签到，逾时自动释放。"],"hits":[{"path":["闸机断电","刷卡核验","签到","预约释放风险"],"titles":["签到","松风室"]}]}};
+const el=id=>document.getElementById(id),fields=[...el('controls').elements]
+function draw(){
+ const [s,a,d,b,c]=fields.map(f=>f.value)
+ try{
+ const r=simulate(sites,s,a,b,c,d)
+ el('bars').hidden=false
+ el('status').textContent=r.status
+ el('detail').textContent=r.detail
+ el('w').textContent='签到窗口　'+a+' — '+r.deadline+'　到场 '+d
+ el('o').textContent='断电时段　'+b+' — '+c
+ el('why').textContent=sites[s].proof.join(' ')
+ const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
+ const low=Math.min(mins(a),mins(b)),span=Math.max(mins(r.deadline),mins(c))-low
+ for(const [id,x,y] of [['win',a,r.deadline],['out',b,c]]){
+ el(id).style.left=(mins(x)-low)*100/span+'%'
+ el(id).style.width=(mins(y)-mins(x))*100/span+'%'}
+ }catch(e){el('bars').hidden=true;el('status').textContent='请检查时间';el('detail').textContent=e.message}
+}
+for(const [name,b,c,d] of [['提前恢复','09:00','09:05'],['全程停电','09:00','09:30'],['窗口结束后','09:20','09:40'],['恰好到点','09:00','09:15'],['到场前断电','09:05','09:30','09:06']]){
+ const btn=document.createElement('button');btn.textContent=name
+ btn.onclick=()=>{['09:00',d||'09:00',b,c].forEach((v,i)=>fields[i+1].value=v);draw()}
+ el('cases').append(btn)}
+el('controls').oninput=draw;draw()
+</script></html>
