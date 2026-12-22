@@ -5,6 +5,7 @@
 | 版本 | 课程 | 验证命令 |
 |---|---|---|
 | [v0.1.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.1.0) | 知识编译与证据维护（下文） | `node test.mjs` |
+| [v0.2.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.2.0) | [影响范围与多路召回](impact/第二课.md) | `node impact.mjs --test` |
 
 ## 第一课 · 用一次规则变更学会 LLM Wiki
 
