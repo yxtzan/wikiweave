@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wiki Lab · 我的知识库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#173c36;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}header{background:#123d36;color:white}header div,main{max-width:1140px;padding:20px 32px;margin:auto}header div,section,footer{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}strong{font-size:21px;letter-spacing:1px}small{font-size:13px;letter-spacing:1px}header small{color:#cde7cf}section{margin:35px 0 26px}h1{font-size:38px;letter-spacing:-1px;margin:0}p{color:#597069;margin:5px 0}button,input{border:1px solid #c9d6ce;background:white;border-radius:10px;color:inherit;font:inherit;padding:10px 16px;max-width:100%}button{cursor:pointer;background:#185645;color:white}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}article{background:white;border-radius:20px;border:1px solid #dde4db;padding:23px;display:flex;flex-direction:column;overflow-wrap:anywhere}aside{height:114px;border-radius:13px;background:#dce9dc;padding:16px;position:relative;overflow:hidden}svg{position:absolute;right:0;bottom:0;width:72%;height:100%}article:nth-child(2) aside{background:#f5e7ce;color:#965826}article:nth-child(3) aside{background:#233d51;color:#d4e7fc}h2{margin:19px 0 0}article p{flex:1;margin-bottom:24px}a{color:#176451;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}footer{border-top:1px solid #e4eae6;padding-top:15px}details,form{background:#fff;border:1px solid #dde4db;margin:26px 0;padding:18px 22px;border-radius:15px}summary{cursor:pointer}input{width:340px;margin:6px}li{margin:10px 0}#warning{color:#913f24} @media(max-width:600px){header div,main{padding:15px}h1{font-size:30px}section{margin:18px 0}}
+</style>
+<header><div><strong>◒ Wiki Lab</strong><small>本地工作台　 /　 v0.11</small></div></header>
+<main><section><div><h1>我的知识库</h1><p>把相关资料放在一起，追踪结论怎样变化。</p></div><button onclick="document.querySelector('form').hidden=false;document.querySelector('input').focus()">＋ 新建知识库</button></section>
+<form hidden><label>名称 <input required maxlength="40" placeholder="例如，产品需求与决策"></label><button>创建并导入</button></form><p id="warning"></p><div id="grid"></div>
+<details open><summary>第一次使用，试试这三个问题</summary><ol><li>研发档案里，做过某个功能是否意味着产品方向已经确定？查看决策依据与 Git 记录。</li><li>进入自习室的待处理资料，检查六月上限究竟是三小时还是四小时。新通知未说明替代关系。</li><li>在太阳系档案中对照历史与现行分类。资料摘编自 <a href="https://science.nasa.gov/dwarf-planets/pluto/facts/">NASA 冥王星档案 ↗</a>。</li></ol></details>
+<p>资料保存在本机。问答、检查和整理会调用已登录的 Codex，可能发送当前库的全部资料。请只使用获准处理的内容。</p></main>
+<script>
+async function api(x){const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)});const v=await r.json();if(v.error)throw Error(v.error);return v}
+const fail=e=>document.getElementById('warning').textContent=e.message
+document.querySelector('form').onsubmit=async e=>{e.preventDefault();try{location.href='/b/'+(await api({op:'create',name:document.querySelector('input').value})).id+'/'}catch(err){fail(err)}}
+api({op:'list'}).then(xs=>xs.forEach((x,i)=>{
+const a=document.createElement('article'),url='/b/'+x.id+'/'
+const art=['<path d="M15 70L70 24L145 68L180 28M70 24L75 83L145 68"/><g fill="currentColor"><circle cx="15" cy="70" r="6"/><circle cx="70" cy="24" r="9"/><circle cx="75" cy="83" r="5"/><circle cx="145" cy="68" r="9"/><circle cx="180" cy="28" r="5"/></g>','<path d="M25 90H190M45 90V25H62V90M65 90V14H83V90M85 90V37H110V90M116 30L134 25L152 84L134 90Z M45 45H62 M85 70H110"/>','<ellipse cx="108" cy="56" rx="83" ry="25" transform="rotate(-22 108 56)"/><circle cx="108" cy="56" r="28"/><circle fill="currentColor" cx="179" cy="19" r="5"/>']
+a.innerHTML='<aside><small></small><svg viewBox="0 0 200 110" stroke="currentColor" stroke-width="2" fill="none">'+art[i%3]+'</svg></aside><h2></h2><p></p><small>'+x.docs+' 份原文　·　'+x.count+' 页知识</small><footer><a href="'+url+'#pending">'+x.waiting+' 份待处理</a><a href="'+url+'">进入知识库 →</a></footer>'
+a.querySelector('small').textContent=x.kind;a.querySelector('h2').textContent=x.name;a.querySelector('p').textContent=x.description
+document.getElementById('grid').append(a)
+})).catch(fail)
+</script></html>

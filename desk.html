@@ -5,24 +5,16 @@
 <header><strong>◒ 森屿</strong><nav id="nav"></nav><button class="plus" onclick="show(4)">＋ 导入资料</button></header><div id="msg" role="status"></div><main id="main"></main>
 <script>
 const $=k=>document.getElementById(k),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const education=document.title.includes('知夏教务')
-if(education)$('nav').insertAdjacentHTML('afterend','<a style="color:#e2f7a4" href="/student">学生知识页 ↗</a>')
-let db,tab=education?3:0,pick='',page=0,answer='',question='',busy=false
+const library=location.pathname.split('/')[2]||''
+let db,tab=library&&location.hash!=='#pending'?1:0,pick='',page=0,answer='',question='',busy=false
 
-const cases=[
- ['2026-06-30','个人请假','七年级一班今天科学实验课在哪里上？孩子生病，最迟几点请假？'],
- ['2026-06-30','学校调课','一班因学校改了时间赶不上课，要提前两小时请假吗？会扣补课次数吗？'],
- ['2026-07-07','跨月恢复','七年级一班今天的科学实验课几点开始，在哪间教室？'],
- ['2026-06-30','家长通知','请给七年级一班家长写一条今天科学实验课调课通知，说明不能到课怎么办。']
-]
-function scenario(j){chosen=cases[j][0];question=cases[j][2];answer='';show(3)}
 let chosen='',period=null
 const tabs=['待审核','知识库','关系图','知识问答','导入资料','规则时效']
 const button=(text,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+esc(text)+'</button>'
 const card=s=>'<article>'+s+'</article>'
 const raw=k=>'<details><summary>'+esc(k)+' · 查看原文</summary><div class="pre">'+esc(db.raw[k]||'')+'</div></details>'
 async function api(op,extra={}){
- const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
+ const r=await fetch(library?'api':'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
  const v=await r.json();if(v.error)throw Error(v.error);return v
 }
 async function act(op){
@@ -31,7 +23,7 @@ async function act(op){
  if(op==='undo'&&!confirm('撤销最近一次自动发布，恢复发布前的全部知识页？'))return
  if(op==='approve'&&!confirm('确认把 '+pick+' 的新增事实写入正式知识库？关系建议不会自动生效。'))return
  busy=true
- $('msg').textContent=({auto:'正在保存、生成修改计划并复核，完成后自动发布…',organize:'正在整理与复核，核验通过将自动发布…',undo:'正在恢复上一版本…',preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在依据正式知识页生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
+ $('msg').textContent=({inspect:'对照当前知识页检查冲突，不发布…',auto:'正在保存、生成修改计划并复核，完成后自动发布…',organize:'正在整理与复核，核验通过将自动发布…',undo:'正在恢复上一版本…',preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在依据正式知识页生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
  document.querySelectorAll('button').forEach(b=>b.disabled=true)
  try{
  if(op==='period'){period=await api('period',{date:chosen});tab=5}
@@ -44,8 +36,13 @@ async function act(op){
   catch(e){db=await api('list');show(0);throw e}
  }
  if(op==='undo'){pick=db.last.id;await api('undo',{id:pick,token:db.last.version});answer='';page=0;tab=0}
- if(op==='preview'||op==='approve')await api(op,{id:pick,token:d?.token})
+ if(op==='preview'||op==='approve'||op==='inspect')await api(op,{id:pick,token:d?.token})
  db=await api('list')
+ if(db.meta){
+ document.title=db.meta.name+' · Wiki Lab'
+ document.querySelector('header strong').textContent='← 全部知识库'
+ if(!db.log.length&&op==='list')tab=db.docs.length?0:4
+ }
  if((op==='auto'||op==='organize')&&tab===1)page=Object.keys(db.pages).indexOf(db.last.changes[0].title)
  if(op==='approve'){page=Object.keys(db.pages).indexOf(d.p.changes[0].title);tab=1;answer=''}
  }
@@ -56,7 +53,8 @@ async function act(op){
 function review(d){
  if(!d)return card('暂无待审核资料。')
  const p=d.p
- let s=card('<div class="row"><h2>'+esc(d.id)+' · 原始资料</h2><span class="tag">'+(d.stale?'需重新分析':p?'待人工确认':'本地草稿')+'</span></div><p class="pre">'+esc(d.source)+'</p><small>分析会向 Codex 发送原文和全部正式知识页，使用账户额度。</small><br>'+(d.questions?'':button(p?'重新分析':'模型分析',"act('preview')",p?'':'go')))
+ let s=card('<div class="row"><h2>'+esc(d.id)+' · 原始资料</h2><span class="tag">'+(d.stale?'需重新分析':p?'待人工确认':'本地草稿')+'</span></div><p class="pre">'+esc(d.source)+'</p><small>分析会向 Codex 发送原文和全部正式知识页，使用账户额度。</small><br>'+(d.questions||!db.log.length?'':button(p?'重新分析':'模型分析',"act('preview')",p?'':'go')))
+ s+=card('<h2>冲突检查</h2>'+(d.report?'<p class="pre">'+esc(d.report)+'</p>':'<p>比较新旧资料的适用范围、时间和优先级。只生成分析报告。</p>')+button('检查冲突，不发布',"act('inspect')",'go'))
  s+=card('<b>自主整理</b><p>用 Codex 分析并复核。通过后自动发布，有疑问则暂停。</p>'+button('整理并自动发布',"act('organize')",'go'))
  if(d.questions)return card('<h2>需要补充信息 · 未发布</h2>'+d.questions.map(q=>'<p>'+esc(q)+'</p>').join('')+button('补充原文后重新导入',"show(4);$('source').value=db.docs.find(x=>x.id===pick).source"))+s
  if(!p||d.stale)return s
@@ -67,10 +65,12 @@ function review(d){
 function show(i){
  tab=i;$('msg').textContent=''
  const keys=Object.keys(db.pages),t=keys[page],p=db.pages[t]
+ if(!keys.length&&(i===1||i===2))i=db.docs.length?0:4
  $('nav').innerHTML=tabs.slice(0,4).map((n,j)=>button(n,'show('+j+')',i===j?'on':'')).join('')+button('规则时效',"act('period')",i===5?'on':'')
  const grid=(a,b)=>'<div class="grid"><aside>'+a+'</aside><div>'+b+'</div></div>'
  const link=k=>button(k,'page='+keys.indexOf(k)+';show(1)')
- let s='<small>本地教学库　 /　'+keys.length+' 个页面　 /　'+db.docs.length+' 份待处理</small><h1>'+tabs[i]+'</h1>'
+ let s='<small>'+esc(db.meta?.name||"森屿自习室")+'　 /　'+keys.length+' 个页面　 /　'+db.docs.length+' 份待处理</small><h1>'+tabs[i]+'</h1>'
+ if(db.meta&&i===1)s+=card('<div class="row"><b>'+esc(db.meta.kind)+'</b>'+button('查看待处理资料 '+db.docs.length,'show(0)')+'</div>'+esc(db.meta.description)+'<details><summary>变更记录</summary>'+db.log.slice().reverse().map(l=>'<p>'+esc(l.id+' · '+l.reason)+'</p>'+l.changed.map(link).join('')).join('')+'</details>')
  if(db.last&&(i===0||i===1))s+=card('<div class="row"><b>最近自动发布 · '+esc(db.last.id)+'</b>'+button('撤销这次发布',"act('undo')")+'</div>'+esc(db.last.reason)+'<br>'+db.last.changes.map(c=>esc(c.kind)+' '+link(c.title)).join(' '))
  if(i===0){
  if(!db.docs.some(x=>x.id===pick))pick=db.docs[0]?.id
@@ -91,8 +91,8 @@ function show(i){
  if(rows.length)s+=card('<h2>'+status+' · '+rows.length+'</h2>'+rows.map(x=>'<p>'+link(x.title)+' '+esc(x.text)+'</p><small>'+esc(x.from?x.from+' 至 '+x.to+'　':'')+esc(x.refs.map(r=>r[0]).join(' / '))+'</small>').join('<hr>'))
  }
  }
- if(i===3&&education)s+=card('<small>K12　 /　七年级科学实验课　 ·　虚构学校</small><h2>同一节课，为什么有两种补课办法？</h2><p>选一个案例，核对日期和问题，再生成回答。</p>'+cases.map((c,j)=>button(c[1],'scenario('+j+')',question===c[2]?'on':'')).join(''))
- if(i===3)s+=card(calendar+'<h2>向已发布的知识提问</h2><textarea id="q" rows="3" maxlength="800" placeholder="松风室可以约三小时吗？">'+esc(question)+'</textarea><small>留空时按问题中的完整日期或北京时间今天查询。只向 Codex 发送问题和筛选后的事实，使用账户额度。</small><br>'+button('生成回答',"act('ask')",'go'))+(answer?card('<div class="pre">'+esc(answer)+'</div><hr>'+Object.keys(db.raw).map(raw).join('')):'')
+ if(i===3&&db.meta?.question&&!question)question=db.meta.question
+ if(i===3)s+=card(calendar+'<h2>向已发布的知识提问</h2><textarea id="q" rows="3" maxlength="800" placeholder="输入一个关于当前知识库的问题">'+esc(question)+'</textarea><small>留空时按问题中的完整日期或北京时间今天查询。只向 Codex 发送问题和筛选后的事实，使用账户额度。</small><br>'+button('生成回答',"act('ask')",'go'))+(answer?card('<div class="pre">'+esc(answer)+'</div><hr>'+Object.keys(db.raw).map(raw).join('')):'')
  if(i===4)s+=card('<h2>选择文件或粘贴正文</h2><input type=file accept=".txt,.md" id="file"><textarea id="source" rows="10" maxlength="12000" placeholder="输入一条新的业务通知…"></textarea><p>UTF-8 文本，最多 12000 字。自动整理会把资料和正式知识页交给 Codex 分析和复核，消耗账户额度。核验通过即发布。</p>'+button('整理并自动发布',"act('auto')",'go')+button('仅保存草稿',"act('save')"))
  $('main').innerHTML=s
  if($('date'))$('date').onchange=e=>changeDay(e.target.value)
@@ -104,5 +104,6 @@ function changeDay(day){
  chosen=day;answer=''
  if(tab===5)act('period');else show(3)
 }
+if(library){document.title='Wiki Lab';const el=document.querySelector('header strong');el.style.cursor='pointer';el.onclick=()=>location.href='/'}
 act('list')
 </script></html>

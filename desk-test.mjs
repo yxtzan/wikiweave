@@ -10,20 +10,17 @@ for(const dir of ['raw','drafts','wiki','lab','impact']){
  for(const f of fs.readdirSync(dir))if((!['raw','drafts'].includes(dir)||/^S0[123]\./.test(f))&&fs.statSync(join(dir,f)).isFile()&&(dir!=='lab'||f.startsWith('S05')))fs.writeFileSync(join(root,dir,f),fs.readFileSync(join(dir,f)))
 }
 for(const f of ['lifecycle.mjs','organize.mjs','desk.mjs','desk.html','wiki.mjs','learn.mjs','impact.mjs','view.mjs'])fs.writeFileSync(join(root,f),fs.readFileSync(f))
-if((process.argv.includes('--school')||process.argv.includes('--student'))){
- const {prepare}=await import('./school.mjs')
- const school=prepare(join(root,'school'))
- process.chdir(school)
-}
-else{
+{
  for(const id of ['S01','S02','S03']){
   execFileSync(process.execPath,['wiki.mjs','apply',id],{cwd:root})
  }
 }
-const app=spawn(process.execPath,['desk.mjs'],{cwd:(process.argv.includes('--school')||process.argv.includes('--student'))?process.cwd():root,env:{...process.env,WIKI_PORT:'4388'},stdio:'inherit'})
+const hub=process.argv.includes('--hub')
+const app=spawn(process.execPath,[hub?'hub.mjs':'desk.mjs'],{cwd:hub?process.cwd():root,env:{...process.env,LAB_ROOT:join(root,'libraries'),WIKI_PORT:'4388'},stdio:'inherit'})
 const chrome=spawn(join(process.env.USERPROFILE,'AppData/Local/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe'),['--remote-debugging-port=0','--user-data-dir='+join(root,'profile'),'about:blank'],{windowsHide:true})
 chrome.on('error',console.error)
 try{
+if(hub)await wait(2400)
 const portfile=join(root,'profile/DevToolsActivePort')
 for(let i=0;i<60&&!fs.existsSync(portfile);i++)await wait(150)
 const port=fs.readFileSync(portfile,'utf8').split('\n')[0]
@@ -38,38 +35,25 @@ const js=async expression=>(await call('Runtime.evaluate',{expression,returnByVa
 await call('Page.navigate',{url:'http://127.0.0.1:4388/'})
 await wait(850)
 const check=async s=>{const body=await js('document.body.innerText');assert(body.includes(s),body.slice(0,300));console.log('OK',s)}
-if(process.argv.includes('--student')){
- await js("location.href='/student'")
- await wait(800)
- await check('待验证')
- await js('request("student-note")')
- console.log(await js('data.note||document.getElementById("msg").textContent'))
- assert(await js('!!data.note'))
- await js('document.querySelector("input").value="1.5";request("student-answer")')
- await check('需要复测')
- await js('document.querySelector("input").value="3/4";request("student-answer")')
- await check('暂不支持计算薄弱')
- await js('document.querySelector("select").value="practice";request()')
- await check('收集证据')
- assert.equal(await js('data.rows.length'),0)
- await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
- assert(await js('document.documentElement.scrollWidth<=innerWidth'))
- console.log('student mobile OK')
-}else if(process.argv.includes('--school')){
- await check('两种补课办法')
- for(const j of [0,1,2]){
-  await js('scenario('+j+');act("ask")')
-  console.log(await js('answer||document.getElementById("msg").textContent'))
-  assert(await js('answer.length>0'))
+if(hub){
+ await check('产品研发档案')
+ await js('document.querySelector("button").click();document.querySelector("input").value="独立实验";document.querySelector("form").requestSubmit()')
+ await wait(1350)
+ await check('仅保存草稿')
+ await js('document.querySelector("textarea").value="新设云杉展厅，位于东楼三层。";act("save")')
+ await check('云杉展厅')
+ if(process.argv.includes('--online')){
+  await js('act("organize")')
+  console.log((await js('document.body.innerText')).slice(0,320))
+  await check('撤销这次发布')
+  await js('window.confirm=()=>true;act("undo")')
+  assert.equal(await js('db.log.length'),0)
  }
- await js('act("period")')
- await check('已过期')
- await js('document.querySelectorAll("main button")[1].click()')
- await wait(400)
- await check('2026-06-30')
- await check('生效中')
- await js('show(0)')
- await check('S16')
+ for(const [path,label] of [['project/','知识维护'],['space/','冥王星'],['study/#pending','检查冲突，不发布']]){
+  await call('Page.navigate',{url:'http://127.0.0.1:4388/b/'+path})
+  await wait(850);await check(label)
+  assert(!(await js('document.body.innerText')).includes('云杉展厅'))
+ }
 }else{
 await check('确认入库')
 if(process.argv.includes('--auto')){
@@ -104,7 +88,7 @@ await js('pick="S05";show(0);window.confirm=()=>true;act("approve")')
 await check('已入库')
 await check('送修')
 }
-if(!process.argv.includes('--student')){
+{
 await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
 await js('act("period")');for(let i=0;i<6;i++)assert(await js('show('+i+');document.documentElement.scrollWidth<=innerWidth'))
 console.log('mobile OK')}

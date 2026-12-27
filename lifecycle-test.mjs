@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import {scope,valid,lookup,questionDate,promptFor} from './lifecycle.mjs'
-import {prepare} from './school.mjs'
 import fs from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
@@ -27,12 +26,5 @@ try{
  assert.equal(check('2026-07-10').pages.a.facts.length,1)
  assert.equal(check('2026-07-11').pages.a,undefined)
  assert.equal(check('2026-07-11').items[1].status,'待核实')
- prepare(dir);process.chdir(dir)
- const school=json('state.json')
- assert.equal(Object.keys(school.pages).length,7)
- assert.equal(lookup(school,'2026-06-30').items.filter(x=>x.eligible).length,7)
- assert(!promptFor(school,'教室','2026-07-07').includes('305'))
- assert(promptFor(school,'教室','2026-06-30').includes('305'))
- assert(!promptFor(school,'教室','2026-07-07').includes('306'))
- console.log('书房及教育库日期边界、无效日期、时间冲突、未发布隔离与模型输入通过')
+ console.log('书房日期边界、无效日期、时间冲突、未发布隔离与模型输入通过')
 }finally{process.chdir(root);fs.rmSync(dir,{recursive:true,force:true})}

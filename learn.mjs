@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {search} from './impact.mjs'
-process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+process.chdir(process.env.WIKI_HOME||fileURLToPath(new URL('.',import.meta.url)))
 const [cmd,id]=process.argv.slice(2)
 assert(/^S\d+$/.test(id)&&['preview','review','approve'].includes(cmd))
 const read=p=>fs.readFileSync(p,'utf8').replaceAll('\r','').trim()
@@ -44,7 +44,7 @@ for(const c of p.changes){
 }
 const draft={source:id,reason:p.analysis,pages:[...pages.values()]}
 const wiki=op=>{
- const r=spawnSync(process.execPath,['wiki.mjs',op,id],{encoding:'utf8'})
+ const r=spawnSync(process.execPath,[fileURLToPath(new URL('wiki.mjs',import.meta.url)),op,id],{encoding:'utf8'})
  assert.equal(r.status,0,r.stderr)
 }
 wiki('lint')

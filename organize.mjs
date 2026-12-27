@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url'
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
@@ -7,7 +8,7 @@ const json=f=>JSON.parse(read(f))
 const hash=x=>createHash('sha256').update(x).digest('hex')
 const write=(f,value)=>{fs.writeFileSync(f+'.tmp',value);fs.renameSync(f+'.tmp',f)}
 const save=(f,x)=>write(f,JSON.stringify(x,null,2))
-const wiki=(...args)=>execFileSync(process.execPath,['wiki.mjs',...args],{stdio:'pipe'})
+const wiki=(...args)=>execFileSync(process.execPath,[process.env.WIKI_HOME?fileURLToPath(new URL('wiki.mjs',import.meta.url)):'wiki.mjs',...args],{stdio:'pipe'})
 const valid=t=>typeof t==='string'&&/^[\p{L}\d_-]{1,60}$/u.test(t)&&! /^(index|log|con|prn|aux|nul|com\d|lpt\d|constructor|prototype|__proto__)$/i.test(t)
 const string=t=>assert(typeof t==='string'&&t.trim()&&t.length<5000,'模型字段为空或过长')
 const pending='.history/pending.json'
@@ -25,7 +26,7 @@ export async function organize(id,model){
  let feedback=[]
  for(let attempt=0;attempt<2;attempt++){
   const ask=async (instruction,data)=>JSON.parse((await model(policy+instruction+JSON.stringify(data))).trim().replace(/^\x60{3}(json)?|\x60{3}$/g,'').trim())
-  const plan=await ask('阅读全部页面，找受影响页。输出 {"reason":"变更理由","questions":[],"edits":[{"title":"已有或新页名","facts":[{"text":"新增事实","quote":"新资料逐字连续引文","merge":[],"refs":[["S01","所用旧资料的逐字引文"]]}],"links":["要新增关联的页面名"]}]}。只提交增量，每页一次。新主题创建新页，关联相关旧页；只加链接可给空 facts。无需重写旧事实。合并或修订旧事实时 merge 填该页旧事实从0开始的序号，合并文本保留旧事实、时间和例外。不要臆造恢复时间。无证据消解的冲突或无法确定的影响写入 questions 字符串数组并暂停。新场地需结合分类规则并用 refs 附加旧证据，不引用旧资料时 refs 为空数组。请自行修复反馈中可用原文解决的问题。',{...context,feedback})
+  const plan=await ask('阅读全部页面，找受影响页。输出 {"reason":"变更理由","questions":[],"edits":[{"title":"已有或新页名","facts":[{"text":"新增事实","quote":"新资料逐字连续引文","merge":[],"refs":[["S01","所用旧资料的逐字引文"]]}],"links":["要新增关联的页面名"]}]}。只提交增量，每页一次。新主题创建新页，关联相关旧页；只加链接可给空 facts。无需重写旧事实。合并或修订旧事实时 merge 填该页旧事实从0开始的序号，合并文本保留旧事实、时间和例外。不要臆造恢复时间。无证据消解的冲突或无法确定的影响写入 questions 字符串数组并暂停。区分提议、历史、已采纳决策与已发布事实。提议不覆盖决定。同一对象同一时期存在冲突且不明确谁替代谁时，必须列出双方来源编号、冲突内容与需要确认的问题。空库请根据资料创建新页。新实体需结合已有分类规则并用 refs 附加旧证据，不引用旧资料时 refs 为空数组。请自行修复反馈中可用原文解决的问题。',{...context,feedback})
   assert(Array.isArray(plan.questions)&&Array.isArray(plan.edits))
   const hold=questions=>{
    assert(questions.length);questions.forEach(string)

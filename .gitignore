@@ -11,3 +11,5 @@ lab/*.hold.json
 
 .school/
 students/
+
+.libraries/

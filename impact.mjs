@@ -1,6 +1,7 @@
+import {join} from 'node:path'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-const read=f=>JSON.parse(fs.readFileSync(new URL(f,import.meta.url),'utf8'))
+const read=f=>JSON.parse(fs.readFileSync(process.env.WIKI_HOME?join(process.env.WIKI_HOME,f):new URL(f,import.meta.url),'utf8'))
 const dict=read('impact/词表.json')
 const {pages}=read('state.json')
 function extract(text){

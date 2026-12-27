@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
 import {render} from './view.mjs'
-process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+process.chdir(process.env.WIKI_HOME||fileURLToPath(new URL('.',import.meta.url)))
 const read=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'').replaceAll('\r','')
 const write=(p,s)=>{fs.writeFileSync(p+'.tmp',s);fs.renameSync(p+'.tmp',p)}
 const assert=(ok,msg)=>{if(!ok)throw Error(msg)}
@@ -22,7 +22,7 @@ function files(){
  let s='# '+t+'\n\n'+p.facts.map(f=>f.text+'\n\n'+f.refs.map(([k,q])=>'> ['+k+'](../raw/'+k+'.md) · '+q).join('\n>\n')).join('\n\n')
  out['wiki/'+t+'.md']=s+'\n\n## 相关页面\n\n'+(p.links.map(md).join(' · ')||'无')+'\n\n## 链接到本页\n\n'+(back(t).map(md).join(' · ')||'无')+'\n\n[目录](index.md)\n'
  }
- out['wiki/index.md']='# 森屿书房 · 知识目录\n\n[更新记录](log.md)\n\n'+entries().map(([t,p])=>'- '+md(t)+' — '+p.facts[0].text).join('\n')
+ out['wiki/index.md']='# '+(process.env.WIKI_HOME?'知识工作台':'森屿书房')+' · 知识目录\n\n[更新记录](log.md)\n\n'+entries().map(([t,p])=>'- '+md(t)+' — '+p.facts[0].text).join('\n')
  out['wiki/log.md']='# 更新记录\n\n'+db.log.map(l=>'## '+l.id+' · '+l.time+'\n\n'+l.reason+'\n\n'+l.changed.map(md).join(' · ')+'\n\n[原文](../raw/'+l.id+'.md) · [模型草稿](../drafts/'+l.id+'.json)').join('\n\n')
  return out
 }
