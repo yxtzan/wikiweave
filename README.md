@@ -14,6 +14,7 @@
 | [v0.8.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.8.0) | [自主整理与撤销](第八课.md) | `node organize-test.mjs` |
 | [v0.11.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.11.0) | [多知识库与冲突检查](第十一课.md) | `node desk-test.mjs --hub` |
 | [v0.12.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.12.0) | 知识库首页、收件箱和预览交互 | `node desk-test.mjs --hub` |
+| [v0.13.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.13.0) | 三组交互案例与九份证据 | `node desk-test.mjs --hub` |
 
 ## 启动工作台
 

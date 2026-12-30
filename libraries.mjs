@@ -1,3 +1,4 @@
+import {cases} from './cases.mjs'
 import fs from 'node:fs'
 import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
@@ -48,6 +49,16 @@ function init([id,name,kind,description,question]){
    '资料来源 https://science.nasa.gov/dwarf-planets/pluto/facts/'],[['分类沿革',['冥王星'],[0,1]],['冥王星',['分类沿革'],[1]]])
   save('lab/S02.md','冥王星位于海王星轨道之外的柯伊伯带。\nNASA 中文摘编 https://science.nasa.gov/dwarf-planets/pluto/')
  }
+ if(Object.hasOwn(cases,id)){
+  const story=cases[id]
+  const db=json(join(dir,'state.json'))
+  for(const [k,title] of story.docs){
+   if(db.sources[k])continue
+   if(db.pages[title]||['raw/'+k+'.md','drafts/'+k+'.json','lab/'+k+'.md'].some(f=>fs.existsSync(join(dir,f))))return
+  }
+  for(const [k,title,links,origin,...lines] of story.docs)
+   entry(k,origin,[origin,...lines],[[title,links,lines.flatMap((line,i)=>line.startsWith("https://")?[]:[i+1])]])
+ }
 }
 export function list(){
  return fs.readdirSync(root).filter(id=>/^[a-z0-9-]+$/.test(id)&&fs.existsSync(join(root,id,'meta.json'))).map(id=>{
@@ -59,7 +70,8 @@ export function list(){
   const label=read(join(dir,'lab',f)).replace(/^[#*\s]+/,'').split(/[。\n]/)[0]
   return {id:k,title:names[id+'/'+k]||label.slice(0,35)+(label.length>35?'…':'')||k}
  })
- return {...json(join(dir,'meta.json')),pending,count:Object.keys(db.pages).length,docs:Object.keys(db.sources).length,waiting:waiting.length}
+ const story=Object.hasOwn(cases,id)&&cases[id].docs.every(([k,t])=>db.pages[t]?.facts.some(f=>f.refs.some(r=>r[0]===k)))?cases[id]:null
+ return {...json(join(dir,'meta.json')),...(story?{story,question:story.question}:{}),pending,count:Object.keys(db.pages).length,docs:Object.keys(db.sources).length,waiting:waiting.length}
  }).sort((a,b)=>['project','study','space','custom'].indexOf(a.kind==='自建'?'custom':a.id)-['project','study','space','custom'].indexOf(b.kind==='自建'?'custom':b.id))
 }
 export function start(){seeds.forEach(init)}

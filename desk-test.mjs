@@ -59,6 +59,21 @@ if(hub){
   await wait(850);await check(label)
   if(path.startsWith('study'))assert(await js('document.querySelector(".actions>.go").textContent==="分析影响"'))
   assert(!(await js('document.body.innerText')).includes('云杉展厅'))
+  if(path.startsWith('study')){
+   const db=JSON.parse(fs.readFileSync(join(root,'libraries/study/state.json'),'utf8'))
+   const {promptFor}=await import('./lifecycle.mjs')
+   const cwd=process.cwd()
+   try{
+    process.chdir(join(root,'libraries/study'))
+    assert(promptFor(db,'A17 和 B09','2026-06-18').includes('松风室 09:00 开始的预约'))
+   }finally{process.chdir(cwd)}
+  }
+  await js('show(7)')
+  await check('查看参考判断')
+  for(let i=0;i<2;i++)await js('document.querySelector("article .go").click()')
+  await check('换一份材料再试')
+  await js('document.querySelector("article .go").click()')
+  assert(await js('document.querySelector("textarea").value===db.meta.story.question'))
  }
 }else{
 await check('确认入库')
