@@ -53,7 +53,13 @@ export function list(){
  return fs.readdirSync(root).filter(id=>/^[a-z0-9-]+$/.test(id)&&fs.existsSync(join(root,id,'meta.json'))).map(id=>{
  const dir=pathFor(id),db=json(join(dir,'state.json'))
  const waiting=fs.readdirSync(join(dir,'lab')).filter(f=>/^S\d+\.md$/.test(f)&&!db.sources[f.slice(0,-3)])
- return {...json(join(dir,'meta.json')),count:Object.keys(db.pages).length,docs:Object.keys(db.sources).length,waiting:waiting.length}
+ const names={'project/S03':'产品方向讨论稿','study/S04':'松风室六月预约上限','space/S02':'冥王星与柯伊伯带'}
+ const pending=waiting.map(f=>{
+  const k=f.slice(0,-3)
+  const label=read(join(dir,'lab',f)).replace(/^[#*\s]+/,'').split(/[。\n]/)[0]
+  return {id:k,title:names[id+'/'+k]||label.slice(0,35)+(label.length>35?'…':'')||k}
+ })
+ return {...json(join(dir,'meta.json')),pending,count:Object.keys(db.pages).length,docs:Object.keys(db.sources).length,waiting:waiting.length}
  }).sort((a,b)=>['project','study','space','custom'].indexOf(a.kind==='自建'?'custom':a.id)-['project','study','space','custom'].indexOf(b.kind==='自建'?'custom':b.id))
 }
 export function start(){seeds.forEach(init)}

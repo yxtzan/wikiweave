@@ -1,18 +1,33 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>森屿 · 知识工作台</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#163d36;font:15px/1.75 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}header{background:#123d36;color:white;padding:19px 5%;display:flex;align-items:center;gap:32px;flex-wrap:wrap}strong{font-size:21px;letter-spacing:2px}nav{display:flex;gap:6px;flex-wrap:wrap}button,input,textarea,select{font:inherit;border:1px solid #d7dfd8;border-radius:9px;color:inherit;padding:8px 14px;background:white;max-width:100%}button{cursor:pointer;margin:3px}button:hover{border-color:#528373}button:disabled{opacity:.5;cursor:wait}nav button{background:transparent;border:0;color:#bfd1c9;margin:0}nav .on{color:white;background:#31564c}main{max-width:1160px;margin:auto;padding:32px 4%}h1{font:700 32px Georgia,serif;margin:5px 0 22px}h2{font-size:19px;margin:0 0 12px}small,.muted{color:#64786f}small{letter-spacing:1px}.grid{display:grid;grid-template-columns:32% minmax(0,1fr);gap:22px;align-items:start}article{background:white;padding:23px;border:1px solid #e2e6e0;border-radius:16px;margin-bottom:15px}aside button{width:100%;text-align:left;margin:0 0 8px;padding:14px}.on,.new{background:#e3f3e7;border-color:#8cc4a5}.new,blockquote{border-radius:8px;padding:14px;margin:12px 0}blockquote{background:#f5f5ef;color:#51655f;font-size:14px}b{color:#27705b}hr{border:0;border-top:1px solid #e2e6e0;margin:20px 0}.go{background:#176451;color:white;border:0}.plus{background:#dff59a;color:#173d33;margin-left:auto;border:0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pre{white-space:pre-wrap}.tag{display:inline-block;color:#73571f;background:#fff2cd;padding:2px 9px;border-radius:6px;font-size:13px}textarea{width:100%;resize:vertical;margin:12px 0}#msg{position:sticky;top:0;background:#ffe6be;text-align:center;z-index:2}#msg:not(:empty){padding:10px}svg{width:100%}g{cursor:pointer}g:hover rect{stroke:#219d75;stroke-width:3}details{margin:12px 0}summary{cursor:pointer} @media(max-width:720px){.grid{display:block}header{gap:9px;padding:12px}nav{order:3;gap:0}nav button{padding:6px 9px}main{padding:20px 12px}article{padding:16px}h1{font-size:26px}aside{max-height:210px;overflow:auto;margin-bottom:15px}}
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wiki Lab</title>
+<style>*{box-sizing:border-box}body{margin:0;color:#1d2026;background:#f6f7fa;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}a,button{color:inherit;text-decoration:none;cursor:pointer}button,input,textarea,select{border:0;outline-offset:4px;font:inherit;max-width:100%;color:inherit}button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 15px;border-radius:11px;background:#eef1f5;transition:.18s;font-weight:500;font-size:14px}button:hover,.btn:hover{filter:brightness(.955)}button:disabled{opacity:.45;cursor:wait}.go{background:#0969e9;color:white}.quiet{background:transparent;color:#0963d1}input,textarea{background:#f3f5f8;padding:10px 13px;border-radius:11px}textarea{display:block;width:100%;resize:vertical;margin:18px 0;line-height:1.8}header{border-bottom:1px solid #e4e7ed;background:#ffffffed;backdrop-filter:blur(20px)}header>div,main{max-width:1144px;margin:auto;padding:0 32px}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header>div{min-height:66px}.brand{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:-.6px;font-weight:700}.brand svg{width:32px;height:32px}small,.muted{color:#676f7d;font-size:13px}h1,h2,h3,p{margin:0}h1{font-size:34px;letter-spacing:-1px;line-height:1.3}h2{font-size:20px;line-height:1.45}h3{font-size:16px}main{padding-top:44px;padding-bottom:70px}article,.panel,dialog{background:white;border-radius:20px;border:1px solid #e7e9ef;box-shadow:0 3px 8px #14264404,0 1px 2px #14264405;overflow-wrap:anywhere}dialog{width:425px;max-width:94%;padding:26px;color:inherit}dialog::backdrop{background:#13213b46;backdrop-filter:blur(7px)}dialog input{width:100%;margin:20px 0}dialog p{margin:16px 0 24px}#msg:not(:empty){background:#253247;color:white;border-radius:14px;padding:12px 20px;position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:10;width:max-content;max-width:90%;box-shadow:0 5px 25px #0a203730}.pill{font-size:12px;border-radius:7px;background:#edf3ff;color:#275fac;padding:3px 8px;white-space:nowrap}.search{background:#e9ecf1;border-radius:12px;padding:8px 13px;font-size:14px;width:230px}details summary{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #72b8ff} @media(max-width:720px){main,header>div{padding-left:17px;padding-right:17px}main{padding-top:25px}h1{font-size:27px}.search{width:145px}header>div{min-height:58px}}
+header>div{max-width:1280px}header .row{flex-wrap:nowrap;min-width:0}#name{font-size:15px;font-weight:600;border-left:1px solid #d8dde5;padding-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:35vw}main{max-width:1280px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:37px;padding-top:34px}nav button,aside button{display:flex;background:none;width:100%;text-align:left;justify-content:flex-start;line-height:1.6;margin:3px 0;gap:11px;overflow-wrap:anywhere}nav button{padding:11px 13px;color:#495466;font-size:15px}nav svg{width:19px;height:19px;flex-shrink:0}nav button:hover,aside button:hover{background:#eef1f7}.on{background:#e2ecfd!important;color:#095cca!important;font-weight:600}nav b{font-size:12px;margin-left:auto}aside{min-width:0}aside input.search{width:100%;margin-bottom:10px}aside button{padding:11px 13px;font-size:14px;display:block}h1{font-size:28px;margin:4px 0 24px}h2{font-size:22px;margin-bottom:12px}h3{margin:16px 0 6px}article{padding:26px;margin-bottom:17px}article p,.pre{line-height:1.9;margin:10px 0;white-space:pre-wrap}blockquote,.new{margin:12px 0 15px;border-radius:11px;padding:14px;background:#f3f5f8;color:#4c576a;white-space:pre-wrap;font-size:14px}.new{background:#eaf7ef;color:#1e6541}details{padding:11px 0;font-size:14px}summary{color:#4f6077}.grid{display:grid;grid-template-columns:minmax(155px,23%) minmax(0,1fr);gap:20px}hr{border:0;border-top:1px solid #ebedf1;margin:20px 0}.link{padding:5px 10px;font-size:13px;color:#2162bf;background:#eef4ff;margin:4px}.fact{padding:14px 0;border-bottom:1px solid #eef0f3;font-size:16px;line-height:1.9}.fact summary{color:#1064c7;font-size:13px}.fact details{padding:4px 0}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:18px}.actions{justify-content:flex-end;position:relative;border-top:1px solid #edf0f4;padding-top:16px}.actions small{margin-right:auto}.actions details{position:relative;padding:0}.actions summary{list-style:none;padding:7px 12px;border-radius:10px;background:#f2f4f7;white-space:nowrap}.actions summary::-webkit-details-marker{display:none}.menu{position:absolute;right:0;top:45px;z-index:5;width:195px;background:white;border:1px solid #e9edf4;border-radius:14px;box-shadow:0 6px 32px #18244021;padding:6px}.menu button{width:100%;justify-content:start;background:white}.menu button:hover{background:#edf4ff}.actions .go{margin-left:0}.source-title{margin:10px 0}.menu small{display:block;padding:5px 12px 10px;font-size:12px}.actions details[open] summary{color:#0969e9}.actions details{order:2}.actions .go{order:3}.callout{background:#fff6e7;padding:14px 18px;border-radius:14px;margin:12px 0}.file{display:block;cursor:pointer;padding:22px;text-align:center;border:1px dashed #b7c9e7;border-radius:15px;background:#f5f9ff;color:#175dba}#content{min-width:0}article svg{width:100%}g{cursor:pointer}.narrow{max-width:790px;margin:auto}#msg:empty{display:none}.chip{font-size:12px;background:#fff3d9;color:#935818;padding:3px 9px;border-radius:7px}.badge{border-radius:30px;background:#e8edf4;color:#3e5068;font-size:12px;padding:4px 10px}#date{padding:6px 8px;font-size:13px}#content>small{display:block;margin:3px 0 12px} @media(max-width:960px){main{display:block;padding-top:10px}nav{display:flex;overflow:auto;margin-bottom:20px;gap:5px}nav button{width:auto;white-space:nowrap;gap:6px;font-size:14px;padding:9px}header .go{padding:7px 10px}}@media(max-width:680px){.grid{display:block}aside{display:flex;overflow:auto;margin-bottom:10px;gap:5px}aside button{white-space:nowrap;width:auto;max-width:230px;text-overflow:ellipsis;overflow:hidden}aside input.search{display:none}article{padding:17px}h1{font-size:24px;margin:0 0 15px}.brand{font-size:0;gap:0}header>div{gap:5px}#name{max-width:45vw}aside small{display:none}.actions .go{margin-left:0}.actions>small{width:100%}.menu{right:auto;left:-40px}}
 </style>
-<header><strong>◒ 森屿</strong><nav id="nav"></nav><button class="plus" onclick="show(4)">＋ 导入资料</button></header><div id="msg" role="status"></div><main id="main"></main>
+<header><div><div class="row"><a class="brand" href="/"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#1269e9"/><path d="M6 23l12 6 12-6M6 18l12 6 12-6" stroke="white" stroke-width="2" stroke-linejoin="round"/><path d="M5 13l13-6 13 6-13 6Z" fill="white"/></svg>Wiki Lab</a><span id="name"></span></div><button class="go" onclick="show(4)">＋ 导入资料</button></div></header>
+<main><nav id="nav"></nav><div id="content"></div></main><div id="msg" role="status"></div>
+<dialog id="modal"><form method="dialog"><h2 id="mt"></h2><p id="md"></p><div class="row"><button value="no" autofocus>取消</button><button class="go" id="yes" value="yes"></button></div></form></dialog>
 <script>
 const $=k=>document.getElementById(k),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const library=location.pathname.split('/')[2]||''
-let db,tab=library&&location.hash!=='#pending'?1:0,pick='',page=0,answer='',question='',busy=false
-
-let chosen='',period=null
-const tabs=['待审核','知识库','关系图','知识问答','导入资料','规则时效']
+const route=location.hash.match(/^#view-([1-4]|6)-(\d+)$/)
+let db,tab=route?+route[1]:location.hash.startsWith('#pending')||!library?0:1,pick=location.hash.startsWith('#pending')?location.hash.split('-')[1]||'':'',page=route?+route[2]:0,answer='',question='',busy=false,chosen='',period=null,draft=''
+const tabs=['收件箱','知识页','关系图','问答','导入资料','有效期','变更记录']
+const icons=['M3 14l3-10h12l3 10v6H3z M3 14h5l2 3h4l2-3h5','M5 3h10l4 4v14H5z M9 11h6M9 15h6','M9 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M10 9l-4 6m8-6 4 6','M4 4h16v13h-9l-5 4v-4H4z M8 9h8m-8 4h5','','M4 5h16v16H4zM4 10h16M8 3v4m8-4v4','M3 5v5h5 M3 10a9 9 0 1 1 2 8M12 7v6l3 2']
 const button=(text,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+esc(text)+'</button>'
 const card=s=>'<article>'+s+'</article>'
-const raw=k=>'<details><summary>'+esc(k)+' · 查看原文</summary><div class="pre">'+esc(db.raw[k]||'')+'</div></details>'
+const raw=k=>'<details><summary>'+esc(k)+' · 原文</summary><div class="pre">'+esc(db.raw[k]||'')+'</div></details>'
+const format=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^###? (.+)$/gm,'<b>$1</b>')
+const title=d=>db.meta?.pending?.find(x=>x.id===d.id)?.title||d.source.slice(0,32)
+function consent(op){
+ const auto=op==='auto'||op==='organize'
+ const label=auto?'自动入库':op==='undo'?'撤销更新':'确认入库'
+ $('mt').textContent=label
+ $('md').textContent=auto?'Codex 会读取本库资料并复核修改。通过后直接写入，遇到未解决的问题会暂停。':op==='undo'?'恢复到上一次自动入库前的版本，原始资料退回收件箱。':'把预览中的新增内容写入知识页。'
+ $('yes').textContent=label
+ $('modal').returnValue=''
+ $('modal').onclose=()=>{if($('modal').returnValue==='yes')act(op)}
+ $('modal').showModal()
+}
+const ai='<small>Codex 将读取本库资料，使用账户额度</small>'
 async function api(op,extra={}){
  const r=await fetch(library?'api':'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
  const v=await r.json();if(v.error)throw Error(v.error);return v
@@ -20,16 +35,14 @@ async function api(op,extra={}){
 async function act(op){
  if(busy)return
  const d=db?.docs.find(x=>x.id===pick)
- if(op==='undo'&&!confirm('撤销最近一次自动发布，恢复发布前的全部知识页？'))return
- if(op==='approve'&&!confirm('确认把 '+pick+' 的新增事实写入正式知识库？关系建议不会自动生效。'))return
  busy=true
- $('msg').textContent=({inspect:'对照当前知识页检查冲突，不发布…',auto:'正在保存、生成修改计划并复核，完成后自动发布…',organize:'正在整理与复核，核验通过将自动发布…',undo:'正在恢复上一版本…',preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在依据正式知识页生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
+ $('msg').textContent=({inspect:'正在比较新旧资料…',auto:'正在整理资料…',organize:'正在复核修改…',undo:'正在恢复上一版本…',preview:'模型正在阅读资料，返回后将核验引文…',ask:'正在生成回答…',approve:'正在检查版本并入库…'})[op]||'正在读取…'
  document.querySelectorAll('button').forEach(b=>b.disabled=true)
  try{
  if(op==='period'){period=await api('period',{date:chosen});tab=5}
  else if(op==='ask'){question=$('q').value;answer=(await api(op,{value:question,date:chosen})).answer}
  else{
- if(op==='save'||op==='auto'){pick=(await api('save',{value:$('source').value})).id;tab=0}
+ if(op==='save'||op==='auto'){pick=(await api('save',{value:$('source').value})).id;tab=0;draft="";$("source").value=""}
  if(op==='auto'||op==='organize'){
   tab=0
   try{const r=await api('organize',{id:pick});if(!r.questions){tab=1;answer=''}}
@@ -40,70 +53,83 @@ async function act(op){
  db=await api('list')
  if(db.meta){
  document.title=db.meta.name+' · Wiki Lab'
- document.querySelector('header strong').textContent='← 全部知识库'
+
  if(!db.log.length&&op==='list')tab=db.docs.length?0:4
  }
  if((op==='auto'||op==='organize')&&tab===1)page=Object.keys(db.pages).indexOf(db.last.changes[0].title)
  if(op==='approve'){page=Object.keys(db.pages).indexOf(d.p.changes[0].title);tab=1;answer=''}
  }
- show(tab);$('msg').textContent=op==='approve'?'已入库，下面是更新后的页面。':''
+ show(tab);$('msg').textContent=op==='approve'?'已入库':'';if(op==='approve')setTimeout(()=>$('msg').textContent='',2300)
  }catch(e){$('msg').textContent=e.message}
  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
 function review(d){
- if(!d)return card('暂无待审核资料。')
- const p=d.p
- let s=card('<div class="row"><h2>'+esc(d.id)+' · 原始资料</h2><span class="tag">'+(d.stale?'需重新分析':p?'待人工确认':'本地草稿')+'</span></div><p class="pre">'+esc(d.source)+'</p><small>分析会向 Codex 发送原文和全部正式知识页，使用账户额度。</small><br>'+(d.questions||!db.log.length?'':button(p?'重新分析':'模型分析',"act('preview')",p?'':'go')))
- s+=card('<h2>冲突检查</h2>'+(d.report?'<p class="pre">'+esc(d.report)+'</p>':'<p>比较新旧资料的适用范围、时间和优先级。只生成分析报告。</p>')+button('检查冲突，不发布',"act('inspect')",'go'))
- s+=card('<b>自主整理</b><p>用 Codex 分析并复核。通过后自动发布，有疑问则暂停。</p>'+button('整理并自动发布',"act('organize')",'go'))
- if(d.questions)return card('<h2>需要补充信息 · 未发布</h2>'+d.questions.map(q=>'<p>'+esc(q)+'</p>').join('')+button('补充原文后重新导入',"show(4);$('source').value=db.docs.find(x=>x.id===pick).source"))+s
- if(!p||d.stale)return s
- s+=card('<small>01　检索与判断</small><h2>'+d.hits.length+' 个候选页 · '+new Set(p.changes.map(c=>c.title)).size+' 页建议修改</h2>'+esc(d.hits.join(' / '))+'<p>'+esc(p.analysis)+'</p><details><summary>实体、动作与条件</summary>'+esc([...p.entities,p.action,p.condition].join(' · '))+'</details>')
- s+=card('<small>02　核对修改</small>'+p.changes.map(c=>'<h2>'+esc(c.title)+'</h2><div class="muted">保留原文</div>'+db.pages[c.title].facts.map(f=>esc(f.text)).join('<br>')+'<div class="new"><b>＋ 追加</b>　'+esc(c.text)+'</div><blockquote>依据　'+esc(c.quote)+'</blockquote>').join('<hr>')+'<details><summary>关系建议 · 仅供参考</summary>'+p.edges.map(e=>esc([e.from,e.relation,e.to].join(' → '))+'<blockquote>'+esc(e.quote)+'</blockquote>').join('')+'</details>'+(p.changes.length?button('确认入库',"act('approve')",'go'):'没有可追加的事实'))
- return s
+ if(!d)return card('<h2>收件箱已清空</h2>'+button('导入资料','show(4)','go'))
+ const p=d.stale?null:d.p
+ let s=card('<div class="row"><small>'+esc(d.id)+'</small><span class="chip">'+(d.questions?'待澄清':d.stale?'需重新分析':p?'待确认':d.report?'已分析':'待整理')+'</span></div><div class="pre">'+esc(d.source)+'</div>')
+ if(d.questions)return s+card('<h2>还需要确认</h2>'+d.questions.map(q=>'<p>'+esc(q)+'</p>').join('')+button('补充资料',"draft=db.docs.find(x=>x.id===pick).source;show(4)",'go'))
+ if(d.report)s+=card('<h2>影响分析</h2><div class="pre">'+format(d.report)+'</div>')
+ if(p){
+ s+=card('<h2>修改预览</h2><p>'+format(p.analysis)+'</p>'+p.changes.map(c=>'<h3>'+esc(c.title)+'</h3><details><summary>现有内容</summary>'+esc(db.pages[c.title].facts.map(f=>f.text).join(' '))+'</details><div class="new">＋ '+esc(c.text)+'</div><small>依据　'+esc(c.quote)+'</small>').join('')+'<details><summary>建议关联</summary>'+p.edges.map(e=>esc([e.from,e.relation,e.to].join(' → '))).join('<br>')+'</details>'+(p.changes.length?button('确认入库',"consent('approve')",'go'):'没有需要追加的内容'))
+ }
+ const analyze=button('分析影响',"act('inspect')",'go')
+ const preview=button('预览修改',"act('preview')",'go')
+ const auto=button('自动整理',"consent('organize')",'go')
+ const main=!db.log.length?auto:!d.report&&!p?analyze:!p?preview:''
+ const more=[...(!d.report&&p?[analyze]:[]),...(!d.report&&!p&&db.log.length?[preview]:[]),...(db.log.length?[auto]:[])]
+ const extra=more.length?'<details><summary>更多 ⌄</summary><div class="menu">'+more.map(x=>x.replace('class="go"','class=""')).join('')+'<small>自动整理通过复核后会直接入库。</small></div></details>':''
+ return s.slice(0,-10)+'<div class="actions">'+ai+extra+main+'</div></article>'
 }
 function show(i){
- tab=i;$('msg').textContent=''
- const keys=Object.keys(db.pages),t=keys[page],p=db.pages[t]
+ if(!busy&&library){const url=i===0?'#pending-'+pick:'#view-'+i+'-'+page;if(location.hash!==url)history.pushState({i,page,pick},'',url)}
+ if($('source'))draft=$('source').value
+ if($('q')&&question!==$('q').value){question=$('q').value;answer=''}
+ const keys=Object.keys(db.pages)
  if(!keys.length&&(i===1||i===2))i=db.docs.length?0:4
- $('nav').innerHTML=tabs.slice(0,4).map((n,j)=>button(n,'show('+j+')',i===j?'on':'')).join('')+button('规则时效',"act('period')",i===5?'on':'')
+ tab=i;$('msg').textContent=''
+ $('name').textContent=db.meta?.name||'森屿自习室'
+ page=Math.min(page,Math.max(0,keys.length-1))
+ const t=keys[page],p=db.pages[t]
+ $('nav').innerHTML=[1,0,3,2,5,6].map(j=>'<button class="'+(j===i?'on':'')+'" onclick="'+(j===5?"act('period')":'show('+j+')')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[j]+'"/></svg>'+tabs[j]+(j===0&&db.docs.length?'<b>'+db.docs.length+'</b>':'')+'</button>').join('')
  const grid=(a,b)=>'<div class="grid"><aside>'+a+'</aside><div>'+b+'</div></div>'
- const link=k=>button(k,'page='+keys.indexOf(k)+';show(1)')
- let s='<small>'+esc(db.meta?.name||"森屿自习室")+'　 /　'+keys.length+' 个页面　 /　'+db.docs.length+' 份待处理</small><h1>'+tabs[i]+'</h1>'
- if(db.meta&&i===1)s+=card('<div class="row"><b>'+esc(db.meta.kind)+'</b>'+button('查看待处理资料 '+db.docs.length,'show(0)')+'</div>'+esc(db.meta.description)+'<details><summary>变更记录</summary>'+db.log.slice().reverse().map(l=>'<p>'+esc(l.id+' · '+l.reason)+'</p>'+l.changed.map(link).join('')).join('')+'</details>')
- if(db.last&&(i===0||i===1))s+=card('<div class="row"><b>最近自动发布 · '+esc(db.last.id)+'</b>'+button('撤销这次发布',"act('undo')")+'</div>'+esc(db.last.reason)+'<br>'+db.last.changes.map(c=>esc(c.kind)+' '+link(c.title)).join(' '))
+ const link=k=>button(k,'page='+keys.indexOf(k)+';show(1)','link')
+ let s='<h1>'+tabs[i]+'</h1>'
+ if(db.last&&(i===1||i===6))s+='<div class="row" style="margin-bottom:15px"><small>'+esc(db.last.id)+' 已自动入库</small>'+button('撤销更新',"consent('undo')",'quiet')+'</div>'
  if(i===0){
  if(!db.docs.some(x=>x.id===pick))pick=db.docs[0]?.id
- s+=grid(db.docs.map((d,j)=>button(d.id+' · '+d.source.slice(0,36),'pick=db.docs['+j+'].id;show(0)',pick===d.id?'on':'')).join(''),review(db.docs.find(x=>x.id===pick)))}
- if(i===1)s+=grid(keys.map((k,j)=>button(k,'page='+j+';show(1)',j===page?'on':'')).join(''),card('<h2>'+esc(t)+'</h2>'+p.facts.map(f=>esc(f.text)+'<blockquote>'+f.refs.map(([k,q])=>esc(k+'　'+q)).join('<br>')+'</blockquote>').join('')+p.links.map(link).join(''))+card('<h2>原始资料</h2>'+Object.keys(db.raw).map(raw).join('')))
+ s+=grid(db.docs.map((d,j)=>button(title(d),'pick=db.docs['+j+'].id;show(0)',pick===d.id?'on':'')).join(''),review(db.docs.find(x=>x.id===pick)))}
+ if(i===1)s+=grid('<input class="search" type="search" placeholder="查找页面" aria-label="查找页面" oninput="filterPages(this.value)">'+keys.map((k,j)=>button(k,'page='+j+';show(1)',j===page?'on':'')).join(''),card('<div class="row"><h2>'+esc(t)+'</h2>'+button('提问','show(3)','quiet')+'</div>'+p.facts.map(f=>'<div class="fact">'+format(f.text)+'<details><summary>来源　'+esc([...new Set(f.refs.map(r=>r[0]))].join(' · '))+'</summary>'+f.refs.map(([k,q])=>'<blockquote>'+esc(q)+'</blockquote>'+raw(k)).join('')+'</details></div>').join('')+(p.links.length?'<h3>相关页面</h3>'+p.links.map(link).join(''):''))+card('<details><summary>全部原文 · '+Object.keys(db.raw).length+'</summary>'+Object.keys(db.raw).map(raw).join('')+'</details>'))
+ if(i===6)s+=card(db.log.slice().reverse().map(l=>'<small>'+esc(l.id)+' · '+esc(l.time.slice(0,10))+'</small><p>'+format(l.reason)+'</p>'+l.changed.map(link).join('')+raw(l.id)).join('<hr>')||'还没有更新。')
  if(i===2){
  const xy=j=>[300+208*Math.cos(j*2*Math.PI/keys.length),180+135*Math.sin(j*2*Math.PI/keys.length)]
  let svg='<svg viewBox="0 0 600 360">'
- keys.forEach((k,j)=>{const [x,y]=xy(j);db.pages[k].links.forEach(l=>{const [a,b]=xy(keys.indexOf(l));svg+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+([k,l].includes(t)?'#29816a':'#d3dfdc')+'" stroke-width="3"/>'})})
- keys.forEach((k,j)=>{const [x,y]=xy(j);svg+='<g onclick="page='+j+';show(2)"><rect x="'+(x-78)+'" y="'+(y-24)+'" width="156" height="48" rx="16" fill="'+(j===page?'#195846':'#e8f0e6')+'"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20" fill="'+(j===page?'white':'#173a31')+'">'+esc(k)+'</text></g>'})
- s+=card('<h2>正式知识页之间的链接</h2>点选节点查看引用方向。未包含待审关系。'+svg+'</svg><hr>'+link(t)+' 引用 '+(p.links.map(link).join('')||'无')+'<br>被引用于 '+(keys.filter(k=>db.pages[k].links.includes(t)).map(link).join('')||'无'))}
- const calendar='<label>适用日期　<input type="date" id="date" value="'+esc(chosen)+'"></label> '+button('按问题或今天','changeDay(&quot;&quot;)')+button('6 月末','changeDay(&quot;2026-06-30&quot;)')+button('7 月初','changeDay(&quot;2026-07-01&quot;)')
+ keys.forEach((k,j)=>{const [x,y]=xy(j);db.pages[k].links.forEach(l=>{const [a,b]=xy(keys.indexOf(l));svg+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+([k,l].includes(t)?'#578de0':'#d3dfdc')+'" stroke-width="3"/>'})})
+ keys.forEach((k,j)=>{const [x,y]=xy(j);svg+='<g onclick="page='+j+';show(2)"><rect x="'+(x-78)+'" y="'+(y-24)+'" width="156" height="48" rx="16" fill="'+(j===page?'#1065d8':'#ecf2fb')+'"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="20" fill="'+(j===page?'white':'#173a31')+'">'+esc(k.length>7?k.slice(0,6)+'…':k)+'</text></g>'})
+ s+=card('<small>选择页面，查看引用方向</small>'+svg+'</svg><hr>'+link(t)+' 引用 '+(p.links.map(link).join('')||'无')+'<br>被引用于 '+(keys.filter(k=>db.pages[k].links.includes(t)).map(link).join('')||'无'))}
+ const calendar='<label><small>适用日期　</small><input type="date" id="date" value="'+esc(chosen)+'"></label> '+(chosen?button('清除','changeDay(&quot;&quot;)','quiet'):'')
  if(i===5){
  const count=period.items.filter(x=>x.eligible).length
- s+=card(calendar+'<h2>'+period.date+' · 可用于问答 '+count+' / '+period.items.length+' 条</h2>按北京时间计算，首尾两日均生效。未标期限仅代表没有识别到时限。'+button('按此日期提问','chosen=period.date;answer=&quot;&quot;;show(3)','go'))
+ s+=card('<div class="row">'+calendar+button('按此日期提问','chosen=period.date;answer=&quot;&quot;;show(3)','quiet')+'</div><p>'+period.date+' · '+count+' 条可用于问答</p>')
  for(const status of ['生效中','未生效','已过期','待核实','未标期限']){
  const rows=period.items.filter(x=>x.status===status)
  if(rows.length)s+=card('<h2>'+status+' · '+rows.length+'</h2>'+rows.map(x=>'<p>'+link(x.title)+' '+esc(x.text)+'</p><small>'+esc(x.from?x.from+' 至 '+x.to+'　':'')+esc(x.refs.map(r=>r[0]).join(' / '))+'</small>').join('<hr>'))
- }
- }
- if(i===3&&db.meta?.question&&!question)question=db.meta.question
- if(i===3)s+=card(calendar+'<h2>向已发布的知识提问</h2><textarea id="q" rows="3" maxlength="800" placeholder="输入一个关于当前知识库的问题">'+esc(question)+'</textarea><small>留空时按问题中的完整日期或北京时间今天查询。只向 Codex 发送问题和筛选后的事实，使用账户额度。</small><br>'+button('生成回答',"act('ask')",'go'))+(answer?card('<div class="pre">'+esc(answer)+'</div><hr>'+Object.keys(db.raw).map(raw).join('')):'')
- if(i===4)s+=card('<h2>选择文件或粘贴正文</h2><input type=file accept=".txt,.md" id="file"><textarea id="source" rows="10" maxlength="12000" placeholder="输入一条新的业务通知…"></textarea><p>UTF-8 文本，最多 12000 字。自动整理会把资料和正式知识页交给 Codex 分析和复核，消耗账户额度。核验通过即发布。</p>'+button('整理并自动发布',"act('auto')",'go')+button('仅保存草稿',"act('save')"))
- $('main').innerHTML=s
+ }}
+ if(i===3)s+=card('<textarea id="q" rows="3" maxlength="800" aria-label="问题" placeholder="想了解什么？">'+esc(question)+'</textarea>'+(!question&&db.meta?.question?button(db.meta.question,"$('q').value=db.meta.question;$('q').focus()",'quiet'):'')+'<div class="row">'+calendar+button('提问',"act('ask')",'go')+'</div><hr><small>Codex 仅使用本库已发布的资料。日期留空时，按问题中的日期或今天回答。</small>')+(answer?card('<div class="pre">'+format(answer)+'</div><hr>'+Object.keys(db.raw).filter(k=>answer.includes(k)).map(raw).join('')):'')
+ if(i===4)s+=card('<label class="file" tabindex="0" onkeydown="if(event.key===&quot;Enter&quot;)$(\'file\').click()">选择文件　<small>TXT / Markdown</small><input hidden type=file accept=".txt,.md" id="file"></label><textarea id="source" maxlength="12000" rows="9" aria-label="资料正文" placeholder="或直接粘贴内容…">'+esc(draft)+'</textarea><div class="row"><small>最多 12,000 字</small><div>'+button('自动整理',"consent('auto')",'quiet')+button('放入收件箱',"act('save')",'go')+'</div></div><details><summary>两种导入方式</summary>收件箱仅保存在本机。自动整理会将原文与本库内容交给 Codex，复核通过后直接入库。</details>')
+ $('content').innerHTML=(i>=3?'<div class="narrow">'+s+'</div>':s)
  if($('date'))$('date').onchange=e=>changeDay(e.target.value)
- if(i===4)$('file').onchange=async e=>{const f=e.target.files[0];if(f&&f.size<=50000)$('source').value=await f.text();else $('msg').textContent='文件过大'}
+ if(i===4)$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const text=f.size<=50000?await f.text():null;if(text&&text.length<=12000)$('source').value=text;else $('msg').textContent='请选择非空文件，最多 12,000 字。'}
+ window.scrollTo(0,0)
 }
+function filterPages(v){document.querySelectorAll('aside button').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(v.toLowerCase())?'':'none')}
 function changeDay(day){
  if(busy)return
- if($('q'))question=$('q').value
  chosen=day;answer=''
  if(tab===5)act('period');else show(3)
 }
-if(library){document.title='Wiki Lab';const el=document.querySelector('header strong');el.style.cursor='pointer';el.onclick=()=>location.href='/'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.actions details').forEach(x=>x.open=false)})
+document.addEventListener('click',e=>{for(const menu of document.querySelectorAll('.actions details[open]'))if(!e.target.closest('summary'))menu.open=false})
+window.onpopstate=e=>{if(!db||busy)return;const x=e.state||{};page=x.page||0;pick=x.pick||'';tab=x.i??1;if(tab===5)act('period');else show(tab)}
+if(library)history.replaceState({i:tab,page,pick},'',location.href)
 act('list')
 </script></html>

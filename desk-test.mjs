@@ -32,26 +32,32 @@ const jobs={}
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)jobs[m.id](m.result)}
 const call=(method,params={})=>new Promise(r=>{jobs[++n]=r;ws.send(JSON.stringify({id:n,method,params}))})
 const js=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value
+await call('Emulation.setDeviceMetricsOverride',{width:1280,height:810,deviceScaleFactor:1,mobile:false})
 await call('Page.navigate',{url:'http://127.0.0.1:4388/'})
 await wait(850)
 const check=async s=>{const body=await js('document.body.innerText');assert(body.includes(s),body.slice(0,300));console.log('OK',s)}
 if(hub){
  await check('产品研发档案')
- await js('document.querySelector("button").click();document.querySelector("input").value="独立实验";document.querySelector("form").requestSubmit()')
+ assert(await js('document.querySelectorAll("#grid article").length===3'))
+ await js('document.querySelector("button").click();document.getElementById("name").value="独立实验";document.querySelector("form").requestSubmit()')
  await wait(1350)
- await check('仅保存草稿')
+ await check('放入收件箱')
  await js('document.querySelector("textarea").value="新设云杉展厅，位于东楼三层。";act("save")')
  await check('云杉展厅')
+ await js('document.querySelector(".actions button").click()')
+ assert(await js('document.querySelector("dialog").open'))
+ await js('document.querySelector("dialog").close()')
  if(process.argv.includes('--online')){
   await js('act("organize")')
   console.log((await js('document.body.innerText')).slice(0,320))
-  await check('撤销这次发布')
+  await check('撤销更新')
   await js('window.confirm=()=>true;act("undo")')
   assert.equal(await js('db.log.length'),0)
  }
- for(const [path,label] of [['project/','知识维护'],['space/','冥王星'],['study/#pending','检查冲突，不发布']]){
+ for(const [path,label] of [['project/','知识维护'],['space/','冥王星'],['study/#pending','分析影响']]){
   await call('Page.navigate',{url:'http://127.0.0.1:4388/b/'+path})
   await wait(850);await check(label)
+  if(path.startsWith('study'))assert(await js('document.querySelector(".actions>.go").textContent==="分析影响"'))
   assert(!(await js('document.body.innerText')).includes('云杉展厅'))
  }
 }else{
@@ -59,7 +65,7 @@ await check('确认入库')
 if(process.argv.includes('--auto')){
  await js('show(4);document.querySelector("textarea").value="新增场地：竹影室位于二楼，属于普通自习室，有十二个座位。";act("auto")')
  console.log((await js('document.body.innerText')).slice(0,400))
- await check('撤销这次发布')
+ await check('撤销更新')
  await check('竹影室')
  await js('window.confirm=()=>true;act("undo")')
  assert.equal(await js('Object.keys(db.pages).length'),6)
@@ -69,14 +75,14 @@ if(process.argv.includes('--auto')){
 await js('show(2);document.querySelector("g").click()')
 await check('被引用于')
 await js('show(3)')
-await check('生成回答')
+await check('提问')
 if(process.argv.includes('--online')){
  await js('document.querySelector("textarea").value="听雨室的投影仪2026年7月8日要送修吗？";act("ask")')
  console.log(await js('answer||document.getElementById("msg").textContent'))
  assert(await js('answer.length>0'))
 }
 await js('show(4);document.querySelector("textarea").value="新通知";act("save")')
-await check('本地草稿')
+await check('待整理')
 if(process.argv.includes('--online')){
  await js('pick="S05";show(0);act("preview")')
  await check('确认入库')
