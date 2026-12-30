@@ -15,6 +15,7 @@
 | [v0.11.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.11.0) | [多知识库与冲突检查](第十一课.md) | `node desk-test.mjs --hub` |
 | [v0.12.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.12.0) | 知识库首页、收件箱和预览交互 | `node desk-test.mjs --hub` |
 | [v0.13.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.13.0) | 三组交互案例与九份证据 | `node desk-test.mjs --hub` |
+| [v0.14.0](https://github.com/yxtzan/llm-wiki-lab/tree/v0.14.0) | [森屿书房的一天](森屿运营案例.md) · 七个关联案例 | `node study-test.mjs` |
 
 ## 启动工作台
 

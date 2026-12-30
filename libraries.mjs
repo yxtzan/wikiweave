@@ -1,3 +1,4 @@
+import {operations} from './operations.mjs'
 import {cases} from './cases.mjs'
 import fs from 'node:fs'
 import {join} from 'node:path'
@@ -50,13 +51,13 @@ function init([id,name,kind,description,question]){
   save('lab/S02.md','冥王星位于海王星轨道之外的柯伊伯带。\nNASA 中文摘编 https://science.nasa.gov/dwarf-planets/pluto/')
  }
  if(Object.hasOwn(cases,id)){
-  const story=cases[id]
+  const docs=[...cases[id].docs,...(id==='study'?operations.flatMap(x=>x.docs):[])]
   const db=json(join(dir,'state.json'))
-  for(const [k,title] of story.docs){
-   if(db.sources[k])continue
+  for(const [k,title] of docs){
+   if(db.sources[k]){if(!db.pages[title]?.facts.some(f=>f.refs.some(r=>r[0]===k)))return;continue}
    if(db.pages[title]||['raw/'+k+'.md','drafts/'+k+'.json','lab/'+k+'.md'].some(f=>fs.existsSync(join(dir,f))))return
   }
-  for(const [k,title,links,origin,...lines] of story.docs)
+  for(const [k,title,links,origin,...lines] of docs)
    entry(k,origin,[origin,...lines],[[title,links,lines.flatMap((line,i)=>line.startsWith("https://")?[]:[i+1])]])
  }
 }
@@ -71,7 +72,8 @@ export function list(){
   return {id:k,title:names[id+'/'+k]||label.slice(0,35)+(label.length>35?'…':'')||k}
  })
  const story=Object.hasOwn(cases,id)&&cases[id].docs.every(([k,t])=>db.pages[t]?.facts.some(f=>f.refs.some(r=>r[0]===k)))?cases[id]:null
- return {...json(join(dir,'meta.json')),...(story?{story,question:story.question}:{}),pending,count:Object.keys(db.pages).length,docs:Object.keys(db.sources).length,waiting:waiting.length}
+ const episodes=id==='study'&&story?operations.filter(x=>x.docs.every(([k,t])=>db.pages[t]?.facts.some(f=>f.refs.some(r=>r[0]===k)))):[]
+ return {episodes,...json(join(dir,'meta.json')),...(story?{story,question:story.question}:{}),pending,count:Object.keys(db.pages).length,docs:Object.keys(db.sources).length,waiting:waiting.length}
  }).sort((a,b)=>['project','study','space','custom'].indexOf(a.kind==='自建'?'custom':a.id)-['project','study','space','custom'].indexOf(b.kind==='自建'?'custom':b.id))
 }
 export function start(){seeds.forEach(init)}

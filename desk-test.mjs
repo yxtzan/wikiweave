@@ -20,7 +20,10 @@ const app=spawn(process.execPath,[hub?'hub.mjs':'desk.mjs'],{cwd:hub?process.cwd
 const chrome=spawn(join(process.env.USERPROFILE,'AppData/Local/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe'),['--remote-debugging-port=0','--user-data-dir='+join(root,'profile'),'about:blank'],{windowsHide:true})
 chrome.on('error',console.error)
 try{
-if(hub)await wait(2400)
+if(hub)for(let i=0;i<100;i++){
+ if(await fetch('http://127.0.0.1:4388/').then(r=>r.ok,()=>false))break
+ await wait(160)
+}
 const portfile=join(root,'profile/DevToolsActivePort')
 for(let i=0;i<60&&!fs.existsSync(portfile);i++)await wait(150)
 const port=fs.readFileSync(portfile,'utf8').split('\n')[0]
@@ -75,6 +78,18 @@ if(hub){
   await js('document.querySelector("article .go").click()')
   assert(await js('document.querySelector("textarea").value===db.meta.story.question'))
  }
+ await js('show(7)')
+ assert.equal(await js('document.querySelectorAll(".episodes button").length'),7)
+ for(let j=1;j<=6;j++){
+  await js('document.querySelectorAll(".episodes button")['+j+'].click()')
+  for(let k=0;k<3;k++){
+   assert(await js('document.querySelector(".related") && document.body.innerText.includes(currentStory().docs[step][0])'))
+   await js('document.querySelector("article .go").click()')
+  }
+  assert(await js('document.querySelector("textarea").value===currentStory().question'))
+  await js('show(7)')
+ }
+ console.log('study episodes OK')
 }else{
 await check('确认入库')
 if(process.argv.includes('--auto')){
@@ -111,6 +126,7 @@ await check('送修')
 }
 {
 await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+if(hub)assert(await js('show(7);document.documentElement.scrollWidth<=innerWidth'))
 await js('act("period")');for(let i=0;i<6;i++)assert(await js('show('+i+');document.documentElement.scrollWidth<=innerWidth'))
 console.log('mobile OK')}
 ws.close()

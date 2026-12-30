@@ -28,7 +28,7 @@ function cover(x){
 }
 function draw(){
  const xs=all.filter(x=>x.name.toLowerCase().includes($('search').value.trim().toLowerCase()))
- $('grid').innerHTML=xs.map(x=>'<article><a href="/b/'+x.id+'/">'+cover(x)+'<section><div class="row"><h2>'+esc(x.name)+'</h2><span class="arrow">↗</span></div><small>'+esc(x.kind)+'　·　'+x.count+' 页　·　'+x.docs+' 份来源</small></section></a>'+(x.story?'<a class="story" href="/b/'+x.id+'/#case"><span>案例</span>'+esc(x.story.title)+' <b>›</b></a>':'')+'</article>').join('')||'没有匹配的知识库'
+ $('grid').innerHTML=xs.map(x=>'<article><a href="/b/'+x.id+'/">'+cover(x)+'<section><div class="row"><h2>'+esc(x.name)+'</h2><span class="arrow">↗</span></div><small>'+esc(x.kind)+'　·　'+x.count+' 页　·　'+x.docs+' 份来源</small></section></a>'+(x.story?'<a class="story" href="/b/'+x.id+'/#case"><span>'+(x.episodes?.length?x.episodes.length+1+' 个案例':'案例')+'</span>'+esc(x.story.title)+' <b>›</b></a>':'')+'</article>').join('')||'没有匹配的知识库'
  const pending=xs.flatMap(x=>x.pending.map(d=>({x,d})))
  $('count').textContent=pending.length
  $('queue').innerHTML=pending.map(({x,d})=>'<a href="/b/'+x.id+'/#pending-'+d.id+'"><span>'+d.id+'</span><strong>'+esc(d.title)+'</strong><small>'+esc(x.name)+'</small><span class="arrow">›</span></a>').join('')||'<div class="empty">暂无待处理资料</div>'
